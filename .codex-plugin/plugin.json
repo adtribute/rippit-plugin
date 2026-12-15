@@ -1,7 +1,7 @@
 {
   "name": "rippit",
-  "version": "0.1.0",
-  "description": "Analyze your support conversations and business data from your AI tool. Rippit builds AI columns over your own tickets, calls, and chats to answer why-questions, categorize at scale, and write reports grounded in verbatim customer quotes.",
+  "version": "0.2.0",
+  "description": "Analyze customer and business data in Rippit across sales, support and product teams. Find why deals close, spot renewal risks, prioritize bugs and feature requests, and trace findings back to calls, tickets and CRM records.",
   "author": {
     "name": "Rippit",
     "email": "help@rippit.com",
@@ -11,20 +11,23 @@
   "repository": "https://github.com/adtribute/rippit-plugin",
   "license": "MIT",
   "keywords": [
-    "conversation-analytics",
-    "customer-support",
-    "support-tickets",
+    "data-platform",
+    "ai-analysis",
+    "customer-intelligence",
+    "competitive-intelligence",
+    "churn-risk",
     "voice-of-customer",
-    "customer-insights",
-    "support-qa",
-    "root-cause-analysis"
+    "win-loss-analysis",
+    "product-feedback",
+    "customer-support",
+    "support-qa"
   ],
   "skills": "./skills/",
   "mcpServers": "./.mcp.json",
   "interface": {
     "displayName": "Rippit",
-    "shortDescription": "Conversation analytics for support tickets, calls, and chats",
-    "longDescription": "Ask why-questions about your own customer conversations. Rippit reads the support tickets, calls, and chats your team already handles and builds the analysis columns a question needs, so it can answer things a dashboard cannot: root cause, theme, intent, resolution quality, and churn risk, judged per conversation and reported with verbatim quotes.",
+    "shortDescription": "Analyze customer feedback, sales and renewal risk",
+    "longDescription": "Analyze customer and business data in Rippit across sales, support and product teams. Find why deals close, spot renewal risks, prioritize bugs and feature requests, and trace findings back to calls, tickets and CRM records.",
     "developerName": "Rippit",
     "category": "Productivity",
     "capabilities": [
@@ -35,9 +38,9 @@
     "privacyPolicyURL": "https://rippit.com/privacy-policy",
     "termsOfServiceURL": "https://rippit.com/terms-of-service",
     "defaultPrompt": [
-      "Why did customers cancel last month?",
-      "Build a taxonomy of what people contact us about",
-      "Which support conversations are about to escalate?"
+      "Why did we lose deals last quarter?",
+      "Which renewals are at risk and why?",
+      "Which bugs affect our largest customers?"
     ],
     "brandColor": "#079669",
     "logo": "./assets/logo.svg"
