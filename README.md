@@ -1,8 +1,18 @@
 # Rippit plugin
 
-Ask Claude, or another AI assistant, to analyze sales calls, support tickets, customer accounts and CSVs in [Rippit](https://rippit.com). It classifies records, counts patterns and links each finding to the original evidence. Reopen the analysis in a saved worksheet, or use a pipeline to keep monitoring new activity.
+Give your AI tool a data platform to work on.
+
+[Rippit](https://rippit.com) connects to the tools your teams already use, including Gong, Salesforce, Zendesk, Intercom and Snowflake, plus CSVs, files and a bulk ingest API. Your AI tool describes a task once and Rippit applies it to every record, so you can analyze millions of rows instead of the handful that fit in a conversation. Sales, marketing, product and CX teams use it to catch risk early, track competitor moves, find the product issues hitting key customers and hear what customers say in their own words.
 
 The plugin bundles workflow skills with a connection to the hosted Rippit MCP server. You need a Rippit account. [Sign up](https://app.rippit.com/signup) if you don't have one.
+
+## What you can do with it
+
+- **Analyze every record.** AI tables read every ticket, call and document and turn unstructured text into structured columns: reasons, themes, risk scores, competitors mentioned.
+- **Bring in any data.** Pre-built integrations, CSVs and files, the bulk ingest API, or targeted web content.
+- **Slice the results.** Aggregate, pivot and filter across millions of rows.
+- **See the evidence.** Every finding links back to the rows behind it, so your AI tool can quote the exact ticket, call or document.
+- **Keep building.** Results are saved as tables in your Rippit workspace, so analysis builds over time instead of starting over in each chat.
 
 ## Try it
 

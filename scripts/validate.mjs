@@ -32,10 +32,15 @@ function checkClients() {
     marketplace: json('.claude-plugin/marketplace.json').plugins[0],
   }
   const fields = ['name', 'version', 'description', 'author', 'homepage', 'repository', 'license', 'keywords']
+  // Claude's directory listing has its own description and keywords.
+  const claudeOnly = ['description', 'keywords']
   for (const [client, manifest] of Object.entries(clients)) {
     for (const field of fields) {
       assert.ok(Object.hasOwn(plugin, field), `Missing ${field} in plugin.json`)
-      assert.deepEqual(manifest[field], plugin[field], `${client} ${field} differs from plugin.json`)
+      const claudeCopy = claudeOnly.includes(field) && ['claude', 'marketplace'].includes(client)
+      const expected = claudeCopy ? clients.claude[field] : plugin[field]
+      assert.deepEqual(manifest[field], expected,
+        `${client} ${field} differs from ${claudeCopy ? 'the Claude manifest' : 'plugin.json'}`)
     }
   }
   assert.equal(clients.marketplace.source, './')
