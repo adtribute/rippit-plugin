@@ -16,20 +16,19 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Check Agent Plugins schemas, metadata and skills
+      - name: Install locked validation dependencies outside the plugin
         run: |
-          python3 -m venv "$RUNNER_TEMP/checks"
-          "$RUNNER_TEMP/checks/bin/python" -m pip install PyYAML==6.0.3 jsonschema==4.26.0
-          "$RUNNER_TEMP/checks/bin/python" scripts/validate.py
-      - name: Install validation clients outside the plugin
-        run: |
-          npm install --prefix "$RUNNER_TEMP/clients" --no-save --no-fund --no-audit \
-            @anthropic-ai/claude-code@2.1.330 @openai/codex@0.170.0
+          mkdir -p "$RUNNER_TEMP/clients"
+          cp scripts/package.json scripts/package-lock.json scripts/validate.mjs "$RUNNER_TEMP/clients/"
+          (cd "$RUNNER_TEMP/clients" && npm ci --no-fund --no-audit)
           echo "$RUNNER_TEMP/clients/node_modules/.bin" >> "$GITHUB_PATH"
+      - name: Check Agent Plugins schemas, metadata and skills
+        run: node "$RUNNER_TEMP/clients/validate.mjs"
       - name: Validate Claude plugin, marketplace and skills
         run: |
           claude plugin validate . --strict --profile directory
           claude plugin validate .claude-plugin/plugin.json --strict
+          claude plugin validate .claude-plugin/marketplace.json --strict
           claude plugin validate skills --strict
       - name: Check local Codex marketplace discovery
         run: |
