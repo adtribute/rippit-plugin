@@ -3,7 +3,7 @@ name: rippit-tool-bakeoff
 description: >-
   Run a controlled head-to-head ("bake-off") between two or more analysis tools
   (e.g. the Rippit MCP vs. a Snowflake/SQL MCP, or any data/connector MCP) on the
-  SAME deep-dive question, using isolated Cowork sub-agents, then present each tool's
+  SAME deep-dive question, using isolated runs, then present each tool's
   output and the process behind it side by side in the chat so the user can judge for
   themselves. Use when the user
   wants to compare tools/MCPs, benchmark connectors, run a tool bake-off, see how
@@ -15,7 +15,7 @@ description: >-
 # Tool Bake-off
 
 Run the same analytical question through two or more tools in parallel, each handled
-by an **independent, isolated Cowork sub-agent** that cannot see the others' work,
+in an independent session that cannot see the others' work,
 then present each tool's results — output and process — side by side **directly in the
 chat**, so the user can see exactly how the tools differ and decide for themselves
 which they trust. This produces a defensible, apples-to-apples view of "how does each
@@ -24,8 +24,7 @@ tool answer this question?" — with the *difference* between the outputs unmist
 ## Inputs (collect these first)
 
 The user should provide two things when they invoke the skill. If either is missing,
-ASK for it (use the AskUserQuestion tool, one concise question per missing item)
-before doing anything else:
+ask in chat before proceeding.
 
 1. **Tools to compare** — the **Rippit MCP is ALWAYS one side of the comparison**;
    never ask whether to include it, just include it. Ask only for the OTHER tool(s)
@@ -76,15 +75,15 @@ analysis, not a rigged one):
   (product / policy / agent training), and where supported, drafted artifacts
   (tickets, help articles, coaching guidance) and tagged records.
 
-Briefly tell the user you're enriching their question — something like *"Adding a few
-extra angles to your question so it gets answered as fully as possible"* — then show
-the beefed-up brief and **proceed straight to dispatching the sub-agents**. Do not ask
-for approval or pause; presenting the brief is a heads-up, not a checkpoint. (If the
-user objects or edits after seeing it, adjust and re-run.)
+Show the brief and apply any corrections before starting the comparison.
 
 ## Step 3 — Dispatch one isolated sub-agent per tool (in parallel)
 
-Launch the sub-agents in a single message so they run concurrently. Each sub-agent
+Check that the other connector and isolated runs are available and authorized.
+If either is missing, give the user the same brief to run independently in each
+tool and wait for the results. Never claim a comparison happened without both reports.
+
+Launch independent runs concurrently when supported. Each sub-agent
 gets the **identical brief** and these hard rules in its prompt:
 
 - **Tool-pure:** it may use ONLY its assigned tool's MCP for data (give the exact
@@ -100,8 +99,7 @@ gets the **identical brief** and these hard rules in its prompt:
   found rich, multi-axis structure should look richer than one that found a flat list.
   Do not force a shared template; let each report's structure reflect what the tool
   actually produced.
-- **Deferred tools:** remind it to load tool schemas via ToolSearch
-  (`select:<toolname>`) before calling them.
+- **Deferred tools** — discover the available tools and read their schemas before use.
 - **No fabrication:** every number must come from its tool's results; it must report
   its methodology, exact coverage (full vs. sample), and candid limitations.
 - **Time itself:** it must record a wall-clock timestamp the moment it starts work and
@@ -117,9 +115,7 @@ gets the **identical brief** and these hard rules in its prompt:
   words and explain *why it matters for trusting the answer*, not list the machinery.
   Drop the jargon: no tool/function names, error codes, parameters, "pagination,"
   "tokens," "enrichment," "DSL," and the like. Translate the mechanics into plain
-  outcomes. For example, instead of *"search_conversations paged 12× at 150/page; pages
-  exceeded the token cap so I persisted them to temp files and grepped Body: lines;
-  ERR_NETWORK_CHANGED on retries; 16% body sample, recency-weighted"*, write something
+  outcomes. For example, explain the effect of partial coverage with something
   like *"I was able to pull exact totals for the whole period, but I could only read the
   full text of about 1 in 6 conversations — the newest ones — because the connection
   kept dropping on larger pulls. So the overall counts are solid, but the breakdown of
@@ -143,7 +139,7 @@ produced a permanent artifact (and its ID/link)**, and any limitations it hit.
 ## Step 4 — Present a side-by-side comparison in the chat
 
 Read every sub-agent's returned report **in full**, then build a single, structured
-**side-by-side** comparison **directly in the Cowork chat** — no external doc, and
+**side-by-side** comparison **directly in chat** — no external doc, and
 **no verdict**. The point is for the user to scan the two tools next to each other,
 dimension by dimension, and judge for themselves. This is the opposite of dumping two
 long reports back to back: pull the findings into shared, parallel structures so the

@@ -13,8 +13,7 @@ description: >-
   a content strategy, blog/article/landing-page copy, a content cluster or pillar
   page, or marketing content informed by what customers actually say — even if
   they don't name SEO. Trigger on "optimize our SEO," "content strategy," "rank
-  for," "write an article about," "AEO," or "get cited by AI." Runs as a
-  multi-sub-agent pipeline.
+  for," "write an article about," "AEO," or "get cited by AI."
 ---
 
 # SEO / AEO Content Engine
@@ -29,12 +28,8 @@ The output is not one article. It is a **content strategy plus multiple drafted
 pieces** organized as a pillar page with supporting cluster articles, all
 grounded in evidence pulled from the company's own data.
 
-This skill orchestrates several sub-agents. The main thread is the orchestrator:
-it scopes the work, launches sub-agents, hands each the artifacts from the
-prior phase, and assembles the result. Be generous with sub-agents and with
-Rippit worksheets/enrichments — thoroughness beats frugality here. If a phase is
-large (e.g. many topics or many data sources), split it across parallel
-sub-agents.
+Run the phases in sequence. Where supported and authorized, independent topics
+can be split among sub-agents. Keep each analysis within the agreed scope.
 
 ## Phase 0 — Scope with the user (orchestrator, inline)
 
@@ -52,9 +47,9 @@ Before any research, confirm direction. Ask the user, in one message:
 
 Do not gate the whole run on a long questionnaire — get topic + domain, then move.
 
-## Phase 1 — Strategy & outline (sub-agent: "strategist")
+## Phase 1 — Strategy & outline
 
-Give this sub-agent the user's topics and domain. It produces the **strategy
+Use the user's topics and domain to produce the **strategy
 skeleton** that every later phase fills in, using the methodology in "SEO/AEO
 methodology" below (search intent, pillar/cluster architecture, and the AEO
 specifics that make content citable by answer engines).
@@ -65,7 +60,7 @@ concepts, the specific questions each piece must answer, and the target keywords
 per piece. Leave clearly marked placeholders for evidence (customer quotes,
 stats, pain points) so Phase 2 knows exactly what to fill.
 
-## Phase 2 — Mine the company's data via Rippit (sub-agent(s): "researcher")
+## Phase 2 — Mine the company's data via Rippit
 
 This is where the content earns its authority. The job: find the real language,
 pain points, questions, objections, and wins in the company's own conversations —
@@ -85,27 +80,24 @@ Do not assume which table to use. **Discover generically:**
    is real before persisting it.
 3. **Persist the slice** — `create_worksheet` with a `where` filter matching the
    topic and a specific title (e.g. `"Onboarding chats — SEO mining"`). Omit
-   `columns` so later enrichment isn't blocked; confirm rows landed with a quick
-   `read_table`.
-4. **Enrich in one batched call** — cost scales with rows, not columns, so add
-   every column you might want at once. Useful columns for content mining:
+   `columnIds` to keep the transcript reference. Count matching rows with
+   `aggregate_table` before copying. Above 10,000 rows, agree on a narrower
+   window or a `sampleRows` sample and label the coverage.
+   Wait for the worksheet count to match the expected copy before enriching.
+4. **Enrich in one batched call** with `enrich_worksheet`. Useful columns include
    `theme`/`topic`, `underlying_question` (the real question the person is asking,
    in their words — gold for FAQ headings + long-tail keywords), `pain_point`,
    `desired_outcome`, `objection`, `competitor_mentioned`, `sentiment`,
    `verbatim_quote` (short, self-contained, quote-worthy line), and `speaker_role`
    (customer vs. employee). Give every enum an explicit "other/unknown" escape
    value so rows the model can't judge aren't force-fit.
-5. **Wait for it** — poll `get_enrich_status` in a loop until `done: true`. Never
-   hand the wait back to the user.
-6. **Extract evidence** — `aggregate_table` for frequencies ("34% of onboarding
-   chats ask about SSO"), `find_quotes` for verbatim examples,
-   `show_conversations_preview` to present quotes as drill-in-able rows. Attach
-   each stat/quote to the specific outline placeholder it supports.
-
-**Enrich liberally.** Create a fresh worksheet per topic or per source rather
-than overloading one, and if a topic is broad, split the mining across parallel
-researcher sub-agents. Over-mining is cheap; thin, unsupported content is the
-expensive failure.
+5. Poll `get_enrich_status` with both `worksheetId` and `jobId` while `done` is false.
+   Only proceed on `status: finished`. On failure or unknown status, report the job ID and
+   any error. Use the returned column IDs for queries.
+6. **Extract evidence** with `aggregate_table` for frequencies and `read_table`
+   for examples. Check each quote and its speaker against `read_conversations`
+   (up to 10 ticket IDs at a time) or the original text field. Omit unverifiable
+   quotes. Link the source worksheet in the internal brief.
 
 **Separate customer voice from employee voice.** Both matter for different
 reasons — customer language for the questions/pain points readers search
@@ -121,27 +113,25 @@ Deliverable: the Phase 1 outline with every evidence placeholder filled —
 frequency data, representative customer quotes (attributed, anonymized),
 objections to preempt, and the exact phrasings customers use.
 
-## Phase 3 — Scan the company website (sub-agent: "site-scanner")
+## Phase 3 — Scan the company website
 
 Scan the user's own company site (the domain from Phase 0) to see what already
 exists, so new content aligns with the brand, fills real gaps, and doesn't
 cannibalize existing pages.
 
-Use `WebSearch` + `mcp__workspace__web_fetch` to crawl the site's blog,
-resources, product, and help pages. If a page is client-rendered and web_fetch
-returns an empty shell, escalate to the Chrome tools
-(`mcp__claude-in-chrome__navigate` → `get_page_text`) per the browser guidance.
-Optionally check the sitemap (`/sitemap.xml`) for a full URL inventory.
+Use `web_search` and `web_fetch` if available to inspect public pages. Keep
+private quotes and account data out of searches. If a page is inaccessible,
+ask for the relevant copy or flag the gap in the site inventory.
 
 For each planned piece from the outline, note: does a page already cover this
 (update vs. create)? what's the house tone, structure, and CTA pattern? what
 internal links should new pieces point to? what gaps exist that competitors or
 answer engines are filling instead? Fold this into the outline as annotations.
 
-## Phase 4 — Draft the content (sub-agent(s): "writer")
+## Phase 4 — Draft the content
 
 With the evidence-rich, site-aware outline, draft the **pillar page and each
-cluster piece**. Split across parallel writer sub-agents if there are many. Each
+cluster piece**. Each
 piece must:
 
 - Lead with a direct, extractable answer to its core question (AEO: answer
@@ -155,17 +145,11 @@ piece must:
 
 Use the per-piece structure template below.
 
-## Phase 5 — Publish to the right connector (sub-agent: "publisher")
+## Phase 5 — Deliver the drafts
 
-**Don't hard-code Google Docs.** Detect what's available and document the
-findings where it fits the user's stack:
-
-1. Check which documentation/storage connectors the user actually has (Google
-   Drive/Docs, Notion, Confluence, etc.). If more than one is viable, ask the
-   user which they prefer; if only one, use it; if none, save polished Markdown
-   files to the outputs folder and present them.
-2. Write the strategy doc plus each content piece as clean, formatted documents
-   in the chosen destination. Return links.
+Present the strategy and drafts in chat or as local Markdown. Only write to a
+connected destination after the user approves the content and audience.
+Keep private links and identifying customer details out of public copy.
 
 ## Wrap-up (orchestrator)
 
@@ -262,5 +246,3 @@ and across to siblings, and alt-text notes for any suggested images.
   reuse an ID from memory.
 - If the user gave no topic and Phase 1/2 surface strong candidate themes,
   propose them and confirm before drafting a full slate of pieces.
-- Bias toward more sub-agents, more worksheets, more enrichment. Under-mining the
-  data is the more common and costlier mistake than over-mining it.
