@@ -29,6 +29,14 @@ Analyses are saved as worksheets in your Rippit workspace, so what the agent bui
 
 **Grok.** Install `rippit` from the plugin marketplace.
 
+**Skills CLI ([skills.sh](https://skills.sh)).** Install the bundled Rippit skills into Claude Code, Cursor, Codex, and other compatible agents:
+
+```sh
+npx skills add adtribute/rippit-plugin
+```
+
+**Agent Plugins compatible clients.** Point any client supporting the [Agent Plugins](https://agent-plugins.org/specification) standard at this repository (`plugin.json`, `mcp.json`, and `skills/`).
+
 **Any other MCP client.** Point it at the server directly:
 
 ```json
