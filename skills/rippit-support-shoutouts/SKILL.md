@@ -83,14 +83,16 @@ sentiment, CSAT, resolution, and any pre-computed/AI-enriched fields (sentiment,
 If multiple sources exist, prefer the one that already has enrichment columns —
 it saves work — but verify those columns are actually populated (see Step 3).
 
-Inspect the schema before querying so you know the real column identifiers and
-their distinct values. Don't guess column names.
+Use `list_data_sources` and `describe_table` to check column IDs and available values.
 
 ---
 
 ## Step 3 — Build the candidate worksheet (critical guardrail)
 
-Create a working slice (worksheet/filtered table) of plausible candidates.
+Use `create_worksheet` to copy plausible candidates with transcript references.
+Count matching rows with `aggregate_table` before copying. Above 10,000 rows,
+agree on a narrower window or a `sampleRows` sample and label the coverage.
+Wait for the worksheet count to match the expected copy before enriching.
 
 **Guardrail — do not filter on enriched columns that may be unpopulated for
 recent tickets.** Enrichment (sentiment, "issue resolved," extracted quotes,
@@ -124,10 +126,13 @@ This is where quality is won. Judge against the **full conversation transcript**
 not a one-line summary — the extra-mile behavior and the gratitude live in the
 back-and-forth.
 
-Score each candidate on two independent dimensions. If the environment supports
-adding AI/enrichment columns to the worksheet, add them; otherwise read the
-transcripts and score directly. Cost scales with rows, so add all the columns
-you need in a single pass.
+Use `enrich_worksheet` for both scores and quotes in one pass, or read the
+transcripts directly for a small set.
+Poll `get_enrich_status` with both `worksheetId` and `jobId` while `done` is false.
+Only proceed on `status: finished`. On failure or unknown status, report the job ID and
+any error. Use the returned column IDs for queries.
+Find candidates with `read_table` and verify the speakers with `read_conversations`
+using batches of up to 10 ticket IDs.
 
 **Dimension A — "Above and Beyond" (0–10).** How far past ordinary competent
 service did the agent go? Be a harsh grader.
@@ -223,9 +228,8 @@ what they want:
 
 > "Want me to send this to your own DM first so you can see how it looks?"
 
-If yes, look up the current user's own ID and send the draft there. Note that
-mentions typically render as plain linked names in a DM (they don't notify the
-tagged people from a self-DM), which makes it a safe test.
+If yes, verify the recipient and send the approved draft to their DM. Avoid
+live mentions in the test. Without a messaging connector, keep the draft in chat.
 
 Share the resulting message link so they can open it.
 
@@ -255,8 +259,7 @@ Then:
 1. Resolve the channel name to its ID via the chat tool's channel-search.
 2. **Confirm before sending**, and surface anything irreversible or
    easy-to-regret in that confirmation:
-   - it will notify everyone tagged (agents get pinged in a real channel,
-     unlike the DM test);
+   - it will notify everyone tagged (including the agents named in the post);
    - it names real customers, if it does — fine internally, worth a beat before
      it's company-wide;
    - the audience size (e.g., a company-wide #general vs. a small team channel).

@@ -59,7 +59,7 @@ Ground the conversation in what actually exists so your questions are concrete.
    export). Inspect the schema of the most relevant ticket/conversation table to
    see what's already captured (status, timestamps, channel, subject, agent) vs.
    what must be derived from transcripts.
-2. Take stock of **other connectors available in this Claude session** — search
+2. Take stock of **other connectors available in this session** — search
    the connector registry and note anything that could supply business context:
    CRM/Salesforce/HubSpot (account value, ARR, tier), help center (docs to
    reconcile against), Slack/email (escalations), product analytics. You will use
@@ -72,8 +72,7 @@ range), and which connectors could add business context.
 
 ### Step 2 — Elicit goals and focus areas (REQUIRED, use a structured question)
 
-Do not design the program from assumptions. Use the environment's structured
-question tool (e.g. `AskUserQuestion`) to ask — and always include these two:
+Ask both questions in chat or through a structured question tool if available.
 
 1. **What do they want to measure in the new program?** Offer the common goals as
    selectable options (they can pick several), and make clear these drive which
@@ -133,22 +132,28 @@ Show the user the proposed schema and get a quick thumbs-up before running.
 
 ### Step 4 — Validate on a small sample first
 
-Never commit to a full run cold. Build a worksheet over a **representative random
-sample** (~50–75 tickets) and enrich it with the full schema in ONE pass (all
-columns fill together per row, so cost scales with rows, not columns — batch them).
+Use `describe_table` to check column IDs. Create a pilot with `create_worksheet`
+and `sampleRows` for 50–75 tickets, or all available tickets if fewer. Wait for
+the expected row count before calling `enrich_worksheet` with all agreed columns.
+Apply these checks to both the pilot and the full run.
+Poll `get_enrich_status` with both `worksheetId` and `jobId` while `done` is false.
+Only proceed on `status: finished`. On failure or unknown status, report the job ID and
+any error. Use the returned column IDs for queries.
 Read back the distributions and sanity-check that the labels are clean and useful.
 If a measure is producing mush, fix its instructions or enum and re-run just that
 column before scaling.
 
-Present the pilot results as proof the framework works, and confirm scope for the
-full run (which source, what time window).
+Share the pilot results and any limitations. Confirm the source and window for
+the full run.
 
 ### Step 5 — Run at scale
 
-Run the same enrichment across the agreed population (e.g. "all tickets, last 90
-days"). Poll the job to completion — don't ask the user to check back later. Then
-compute the real distributions with aggregation queries (never hand-transform
-numbers that will appear in a deliverable).
+Count matching rows with `aggregate_table` before copying. Above 10,000 rows,
+agree on a narrower window or a `sampleRows` sample and label the coverage.
+Wait for the worksheet count to match the expected copy before enriching.
+For full coverage, split larger populations into non-overlapping windows.
+Compute distributions with `aggregate_table` and verify examples from `read_table`
+against `read_conversations` before quoting them.
 
 ### Step 6 — Connect business context (esp. for at-risk sizing)
 
@@ -157,7 +162,7 @@ whatever is reachable — this is where the connector discovery from Step 1 pays
 
 - If a CRM/warehouse carries account value/ARR/tier keyed by account or domain,
   extract each ticket's account (from metadata if present, else from the
-  transcript) and join to it.
+  transcript) and verify the match. Count each matched account's ARR once across tickets.
 - Be honest about coverage. Report matched exposure as a **floor**, name what
   couldn't be matched, and recommend the connection that would close the gap
   (e.g. connect the CRM directly, or map a company ID).
@@ -167,21 +172,18 @@ If no business-context source exists, still deliver the at-risk *queue* (account
 
 ### Step 7 — Deliver the report
 
-Write an executive-quality, scannable report. If the environment provides a report
-format guide (e.g. a `get_report_guide` tool), read and follow it. Lead with the
-answer; use a rendered visual for any multi-cut distribution rather than walls of
-prose; ground themes in real quotes/summaries; end with 2–4 owner-tagged actions
-and concrete follow-ups. Link the underlying worksheet/dataset so the reader can
-dig in. Keep a genuine niche insight only if one truly emerged — a forced insight
-erodes trust in the rest.
+Lead with the finding and its denominator. Include the distributions, verified
+examples and links to the worksheets. Close with two to four actions and an
+owner for each.
 
 ### Step 8 — Offer to make it recurring and self-building
 
 This is not a one-off. After delivering, **offer to schedule it** as a recurring
 task and let the user choose the cadence (daily, weekly, monthly — their call).
-Use the environment's scheduling tool. Frame the value as compounding over time:
+If scheduling is unavailable, provide a repeatable brief. Confirm the schedule
+and delivery destination before enabling a recurring run.
 
-- Each run appends to / builds on the prior data rather than starting fresh, so
+- Compare each run with the previous period when past results are available so
   trends emerge (is avoidable volume shrinking after a doc fix? is a new contact
   driver rising? which product area is heating up?).
 - The recurring readout can highlight **deltas vs. the previous period** and flag

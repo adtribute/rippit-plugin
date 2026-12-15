@@ -61,9 +61,9 @@ ask the user: "Which company's support data is this?"
 
 ### Step 2 — Ground the run in the company's current risk surface (web search)
 
-Web-search the company for **recent, specific** escalation fuel — not a generic industry
-lecture. Aim 4–8 searches at things that would make a support ticket more likely to
-escalate *this month*:
+Use `web_search` if available with public company and product names only. If unavailable,
+use the generic categories below and say that recent events haven't been checked.
+Look for events that could explain an increase in escalation risk this month.
 
 - recent outages, incidents, or degraded-service reports
 - regulatory actions, investigations, lawsuits, or compliance scrutiny
@@ -78,10 +78,9 @@ the search turns up little, say so and fall back to generic high-severity vector
 threat, public/social threat, executive escalation, regulatory) rather than inventing
 company-specific drama.
 
-### Step 3 — Read the schema and choose two raw columns
+### Step 3 — Choose filters and transcript IDs
 
-Call `describe_table`. From the raw table you only need **two** columns (everything else
-about escalation gets enriched fresh):
+Call `describe_table` to find the following fields.
 
 1. **A signal-strength / interest column**, if one exists — something that flags whether a
    conversation is substantive vs. noise (e.g. an "Interest Level" column with values like
@@ -106,13 +105,10 @@ Also note the **recency column** (a last-activity / last-seen / updated datetime
 - **(optional)** signal-strength not in the ignore/low bucket, if that column exists.
 
 State the filter in plain language, get a yes, then `create_worksheet` on that slice. Title
-it like `Escalation Radar — <Company> — <date>`. Omit `columns` so all source columns carry
-over (keeps enrichment unblocked). After it returns, `read_table` (a couple rows) or a quick
-count to confirm rows actually landed before enriching — worksheet hydration is async.
-
-If the slice is huge (thousands), that's fine for the worksheet, but tell the user the
-enrichment cost scales with rows and offer to tighten (e.g. signal-strength = high/very high
-only) before running.
+it like `Escalation Radar — <Company> — <date>`. Omit `columnIds` to retain transcript references.
+Count matching rows with `aggregate_table` before copying. Above 10,000 rows,
+agree on a narrower window or a `sampleRows` sample and label the coverage.
+Wait for the worksheet count to match the expected copy before enriching.
 
 ### Step 5 — Enrich: escalation vectors + a composite score (ONE call)
 
@@ -157,18 +153,18 @@ transcript. Create:
    is only an outbound company notice). Used directly in the Slack post, so a wrong
    attribution here is highly visible.
 
-Then `get_enrich_status` in a loop until `done: true` (it blocks; keep calling — don't hand
-back to the user). Capture the returned column **ids** (not labels) for the next step.
+Poll `get_enrich_status` with both `worksheetId` and `jobId` while `done` is false.
+Only proceed on `status: finished`. On failure or unknown status, report the job ID and
+any error. Use the returned column IDs for queries.
 
 ### Step 6 — Rank and pull the top examples
 
 `aggregate_table` / `read_table` over the worksheet, ordered by escalation score descending,
-filtered to vector ≠ `none`. Take the **top 10** (fewer if fewer qualify — never pad). For
-those rows, pull the id, vector(s), score, rationale, money-quote, contact reason, status,
-and recency. Then `read_conversations` on the finalist ids (≤10 per call) to (a) verify each
-money-quote is the customer's verbatim words and correctly attributed, and (b) capture each
-ticket's **conversation link** (`ticketDoc.link`) for the post — every featured item should
-deep-link to the actual conversation.
+excluding `none` via `NOT IN` on the vector array. Take up to ten qualifying rows.
+Pull the ID, vectors, score, rationale, quote, contact reason, status and recency.
+Use `read_conversations` with up to 10 `shortIds` (ticket_sid) or `externalIds`
+(external_id) to check exact wording and speaker. Keep only verified customer quotes.
+Use the returned conversation link when available and otherwise cite the ticket ID.
 
 Sanity-check the ranking by eye: if the top item is obviously mis-scored — e.g. it's just the
 company's own compliance email with no customer reaction — drop it or note it rather than
@@ -177,9 +173,7 @@ laundering it into the post.
 ### Step 7 — Format the Slack post, show it in chat, then test in DM (CHECKPOINT 2)
 
 Compose a Slack-ready post and **show it in the chat first** — do not post anything yet.
-Borrow the structure of the `support-shoutout-builder` skill (numbered items, one blockquote
-quote per item, a per-item link, a warm one-line header and closer), inverted for risk rather
-than praise. Format (Slack mrkdwn, tuned for skimming on mobile):
+Include a short headline, ranked cases, one verified quote per case and links where available.
 
 ```
 :rotating_light: *Escalation Radar — <Company>* — <N> conversations brewing toward escalation
@@ -199,8 +193,7 @@ _<short closing line>. Generated with Rippit._
 
 Notes on format:
 - Highest score first; lead with the single most urgent item implicitly via ordering.
-- Each item deep-links to its real conversation (the `ticketDoc.link` captured in Step 6) —
-  never invent a link.
+- Link each item when Step 6 returned a real link. Never invent a link.
 - A worksheet link is optional; offer it but don't force it (users often want a clean
   conversation-only post). If included, put a single scoped-worksheet link at the very end.
   To make one, `create_worksheet` from the enriched worksheet filtered to just the featured
@@ -210,37 +203,24 @@ Notes on format:
 
 Then ask the user, in chat: any refinements (threshold, count, drop a vector, reword)? And —
 following the shoutout skill's guardrail — **offer to send the draft to the user's own Slack
-DM first** so they can see exactly how it renders before anyone else does. Their own user ID
-is usually available from the Slack tools' context; send there with `slack_send_message`. Note
-that DMs can't be edited via API, so each revision posts a new message — tell the user that
-rather than appearing to overwrite.
-
-Only after the user is happy AND explicitly names a destination channel do you post to it.
-Posting to a shared channel is a send action requiring explicit per-action approval; surface
-the consequences first (who gets @-mentioned, that it names real customers, the audience
-size). Default to a **draft** (`slack_send_message_draft`) unless they say send live. For an
-escalation digest, @-mention a triage owner or the channel — never the agents on the tickets.
+DM first** so they can see exactly how it renders before anyone else does.
+Send only after they approve the DM and you can verify the recipient.
+For a shared post, confirm the exact destination, message and mentions with the user
+before sending. If Slack isn't connected, leave the draft in chat.
 
 ### Step 8 — Offer the recurring automation
 
-Once the user is happy with a run, offer to set it up as a **recurring Cowork task** so the
-digest posts itself on a schedule (e.g. every weekday 8am). Key point: a recurring run can't
-do the interactive checkpoints, so **lock in the parameters from this run** as the task
-config — the resolved-status set, the channel, the score threshold, the example count, and
-the company. Write the recurring task instruction to reference those fixed values explicitly
-so it runs unattended without re-asking. Confirm the schedule and channel with the user
-before creating it.
+Offer to repeat the analysis with the same status filter, threshold and example count.
+If scheduling is available, confirm the cadence, time zone and destination before
+creating anything. Default to a draft for review. Do not send automatically without
+explicit authorization for recurring delivery. Otherwise provide instructions for a rerun.
 
 ---
 
 ## Output discipline
 
-- This is a findings deliverable — when you summarize the run in chat (beyond the Slack
-  post itself), follow the Rippit report format from `get_report_guide`: lead with the
-  headline, ground claims in verbatim quotes, no walls of prose.
+- Lead with the most urgent finding, give its scope and back it with a verified quote.
 - Never fabricate a quote, a score, or a web-search finding. If a step turns up little,
   say so plainly — a forced "everything's on fire" digest destroys trust the first time a
   reader clicks through and finds a routine ticket.
-- Respect the action boundaries: building worksheets and enriching is free to do; **posting
-  to Slack and creating a recurring task both require explicit user approval** at the moment
-  of doing them.
+- Keep drafts in chat until the user approves delivery.
