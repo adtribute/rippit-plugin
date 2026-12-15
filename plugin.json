@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "rippit",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "description": "Analyze sales calls, support tickets, product feedback and CSVs in Rippit. Explain wins and losses, spot renewal risks, and trace findings to customer evidence. Save worksheets and build pipelines for recurring reports and alerts.",
   "author": {
     "name": "Rippit",

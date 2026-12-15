@@ -39,7 +39,7 @@ Skills live in `skills/<skill-name>/SKILL.md` and follow the [Agent Skills](http
 
 - `plugin.json` and `mcp.json` follow the [Agent Plugins 1.0.0 specification](https://agent-plugins.org/specification) (components are discovered at fixed paths: `skills/` and `mcp.json`).
 - `.claude-plugin/plugin.json`, `.codex-plugin/plugin.json`, `.cursor-plugin/plugin.json`, and `.mcp.json` provide platform-specific manifests for Claude Code, Codex, and Cursor.
-- When updating plugin metadata (`version`, `description`, `keywords`, `author`, `homepage`, `repository`, `license`), keep root `plugin.json` and the platform-specific manifests in sync.
+- When updating plugin metadata (`version`, `description`, `keywords`, `author`, `homepage`, `repository`, `license`), keep root `plugin.json` and the platform-specific manifests in sync. The exception is `description` and `keywords` in `.claude-plugin/plugin.json` and `.claude-plugin/marketplace.json`: they hold the Claude directory listing copy and only need to match each other.
 - Keep `skills/*/SKILL.md` frontmatter `name` identical to its parent directory name and list every skill here and in the README.
 - Write each skill `description` for the person who installs the plugin. Say what the skill does in Rippit, then when to use it, in two or three sentences. Leave out trigger phrases that another tool's request would also match.
 - The general skill adapts the [Rippit installer skill](https://docs.rippit.com/.well-known/skills/rippit/SKILL.md). Compare workflow changes with that source. Keep the essential checks in each specialist skill so it can be installed on its own.
