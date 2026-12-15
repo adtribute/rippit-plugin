@@ -33,7 +33,7 @@ Skills live in `skills/<skill-name>/SKILL.md` and follow the [Agent Skills](http
 | `rippit-escalation-finder` | Surface brewing legal, PR, exec, or churn-risk escalations and prepare a Slack digest. |
 | `rippit-qa-program-revamp` | Design or run a ticket-insights QA program measuring root cause, avoidability, and churn risk across every ticket. |
 | `rippit-support-shoutouts` | Find standout customer support interactions and draft recognition posts; never post to a shared channel without explicit user confirmation. |
-| `rippit-tool-bakeoff` | Run a head-to-head comparison between Rippit MCP and another analytics tool on the same question. |
+| `rippit-tool-bakeoff` | Compare Rippit with another analysis tool on the same question, only when the user asks for that comparison. |
 
 ## Repository layout and maintenance
 
