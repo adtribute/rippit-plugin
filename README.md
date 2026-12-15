@@ -1,8 +1,8 @@
-<img src="assets/logo.svg" alt="Rippit" width="72">
-
 # Rippit plugin
 
-Ask your AI assistant to analyze sales calls, support tickets, customer accounts and CSVs in Rippit. It can classify records, count patterns and link findings to the original evidence. Reopen the analysis in a saved worksheet or use a pipeline to keep monitoring new activity.
+Ask Claude, or another AI assistant, to analyze sales calls, support tickets, customer accounts and CSVs in [Rippit](https://rippit.com). It classifies records, counts patterns and links each finding to the original evidence. Reopen the analysis in a saved worksheet, or use a pipeline to keep monitoring new activity.
+
+The plugin bundles workflow skills with a connection to the hosted Rippit MCP server. You need a Rippit account. [Sign up](https://app.rippit.com/signup) if you don't have one.
 
 ## Try it
 
@@ -17,11 +17,19 @@ Ask your AI assistant to analyze sales calls, support tickets, customer accounts
 | Customer support | Where do bot handoffs end in a resolution, and which help articles would close the gap? |
 | AI search visibility | Which buyer questions lead AI assistants to cite our competitors? Compare their sources with ours. |
 
-A worksheet copies up to 10,000 rows at a time. For larger analyses, the skills guide your assistant to split the work or explain what it sampled. AI enrichment and model searches can [use credits](https://docs.rippit.com/billing). [Pipelines](https://docs.rippit.com/pipelines/overview) can run on a schedule. Review the recipients, actions and cost before activation. Even a test can deliver real messages. Approve test sends and activation separately.
+A worksheet copies up to 10,000 rows at a time. For larger analyses, the skills guide your assistant to split the work or explain what it sampled. AI enrichment and model searches can [use credits](https://docs.rippit.com/billing).
+
+[Pipelines](https://docs.rippit.com/pipelines/overview) can run on a schedule, and even a test can deliver real messages. The skills ask you to approve test sends and activation separately. Review the recipients, actions and cost each time.
 
 ## Install
 
-Choose one setup path. A plugin bundles the skills and MCP connection. If you already installed the plugin, skip manual MCP setup to avoid duplicate tools.
+Choose one setup path. The plugin includes the MCP connection, so skip manual MCP setup after installing it to avoid duplicate tools.
+
+### Claude and Cowork
+
+Add **Rippit** from the plugin directory on the [plugins page](https://claude.ai/customize/plugins). If it isn't listed for your account, choose **Add > Add marketplace** and enter `https://github.com/adtribute/rippit-plugin`. Then open the plugin's page and connect Rippit under **Connectors**.
+
+On Team and Enterprise plans an Owner adds the connector for the organization first. See [Claude admin setup](https://docs.rippit.com/clients/claude/admin) and [end user setup](https://docs.rippit.com/clients/claude/end-user).
 
 ### Claude Code
 
@@ -38,27 +46,14 @@ On earlier versions, add the marketplace and install the plugin in two steps.
 /plugin install rippit@rippit
 ```
 
-### Codex and ChatGPT
+### Other assistants
 
-Open the [Rippit listing](https://chatgpt.com/plugins/plugin_asdk_app_6a860a7e55888191a2186b19e03fe4b1) or search for **Rippit** under `/plugins` in the Codex CLI. Install, sign in and start a new session. See [Codex setup](https://docs.rippit.com/clients/codex) for the IDE extension and manual options.
-
-### Cursor and Grok Build
-
-Install Rippit from the [marketplace](https://cursor.com/marketplace) if available, or follow the [Grok Build connection steps](https://docs.rippit.com/clients/grok-build) for MCP access. If you connect only the server, install the skills separately.
-
-### Skills CLI
-
-[Skills CLI](https://skills.sh/docs/cli) installs the workflows. Connect the Rippit MCP server separately if it is missing.
-
-```sh
-npx skills add adtribute/rippit-plugin
-```
-
-### Other clients
-
-Point [Agent Plugins](https://agent-plugins.org/specification) clients at this repository. The portable package uses `plugin.json`, `mcp.json` and `skills/`.
-
-For MCP-only clients, add `https://mcp.rippit.com/mcp` with Streamable HTTP. Clients that accept an `mcpServers` configuration can use this entry.
+- **Codex and ChatGPT.** Search for **Rippit** under `/plugins` in the Codex CLI or in the ChatGPT plugin directory. See [Codex setup](https://docs.rippit.com/clients/codex) for the IDE extension and manual options.
+- **Cursor.** Install Rippit from the [marketplace](https://cursor.com/marketplace) if available.
+- **Grok Build.** Follow the [connection steps](https://docs.rippit.com/clients/grok-build) for MCP access, then install the skills separately.
+- **Skills CLI.** `npx skills add adtribute/rippit-plugin` installs the workflows with the [Skills CLI](https://skills.sh/docs/cli). Connect the Rippit MCP server separately if it is missing.
+- **Agent Plugins clients.** Point [Agent Plugins](https://agent-plugins.org/specification) clients at this repository. The portable package uses `plugin.json`, `mcp.json` and `skills/`.
+- **MCP only.** Add `https://mcp.rippit.com/mcp` with Streamable HTTP. Clients that accept an `mcpServers` configuration can use this entry.
 
 ```json
 { "mcpServers": { "rippit": { "type": "http", "url": "https://mcp.rippit.com/mcp" } } }
@@ -68,9 +63,30 @@ For MCP-only clients, add `https://mcp.rippit.com/mcp` with Streamable HTTP. Cli
 
 Authorize Rippit in your browser. OAuth uses your account's workspace permissions. You never need to paste credentials into chat.
 
-If the server returns `401 Unauthorized` and no browser opens, [sign in or create a Rippit account](https://app.rippit.com/signup), then reconnect `rippit` in your client. In Claude Code, run `/mcp` and choose **Authenticate**. For other clients see [connection help](https://docs.rippit.com/mcp-server/overview).
+If the server returns `401 Unauthorized` and no browser opens, [sign in or create a Rippit account](https://app.rippit.com/signup), then reconnect `rippit` in your client. In Claude, connect Rippit under **Connectors** on the plugin's page. In Claude Code, run `/mcp` and choose **Authenticate**. For other clients see [connection help](https://docs.rippit.com/mcp-server/overview).
 
 Start a new session and ask **“Use Rippit to list my data sources.”** Which [tools](https://docs.rippit.com/mcp-server/tools) are available depends on your access and client.
+
+## Data and privacy
+
+The plugin is a set of Markdown skills and the address of the Rippit MCP server. It has no hooks, bundled server or background process, and it collects nothing itself. The `scripts/` and `.github/` folders hold this repository's validation checks. The plugin never runs them.
+
+What leaves your assistant depends on the request.
+
+| When | What is sent | Where |
+| --- | --- | --- |
+| Any Rippit request | The tool call and its arguments, under your OAuth sign-in | `mcp.rippit.com` |
+| CSV analysis | The file you choose | Your Rippit workspace, through an upload card, the Rippit CLI or a one-time upload link to Rippit's storage on Amazon S3 |
+| Public research you agree to | Search terms and public URLs. The skills keep private records and identifiers out of them. | Search and AI model providers, through Rippit's `web_search`, `web_fetch` and `agent_search` tools |
+| Sharing a result you approve | The approved draft | The channel or document you name, through a connector you set up yourself or a Rippit pipeline action |
+
+Rippit handles workspace data under its [privacy policy](https://rippit.com/privacy-policy). [MCP security](https://docs.rippit.com/security) covers authentication, access control and data handling.
+
+## Support
+
+- [Troubleshooting](https://docs.rippit.com/troubleshooting) covers sign-in problems, missing tools and failed calls.
+- Email [help@rippit.com](mailto:help@rippit.com) for help with your account or data.
+- Report a problem with a skill or this plugin in [GitHub issues](https://github.com/adtribute/rippit-plugin/issues).
 
 ## Bundled skills
 
