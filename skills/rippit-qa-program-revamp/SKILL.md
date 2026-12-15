@@ -188,9 +188,10 @@ live source with the validated rubric. Compare like periods and track taxonomy
 versions so changing labels cannot masquerade as a trend. Roll up one digest
 per period and route urgent accounts separately if agreed.
 
-Use `edit_pipeline` to draft. Test a small read-only sample with `create_pipeline_test`
-and verify `get_pipeline_test` before scaling. Tests can send or write once per
-row. Explicitly confirm any such external action before testing. Present
+Use `edit_pipeline` to draft without any sends or external writes. Run a small
+`create_pipeline_test` and check `get_pipeline_test` for errors and skipped
+steps. Tests can send or write once per row. Verify the destination and row
+count and get explicit approval before any external test action. Present
 `get_pipeline_cost_estimate` where available or observed test spend, recipients,
 cadence and timezone. Require explicit activation approval before `commit_pipeline`.
 If pipeline tools are unavailable, provide a repeatable plan and say what remains

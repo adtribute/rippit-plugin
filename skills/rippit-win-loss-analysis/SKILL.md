@@ -45,8 +45,8 @@ Each worksheet holds up to 10,000 rows. Use disjoint filters for larger sets
 and reconcile totals across slices, or agree on a random `sampleRows` sample.
 Label samples and explain what they may miss. AI enrichment uses credits.
 
-Use `create_worksheet` per source with the confirmed filters and a descriptive
-title. Keep source columns, including transcript references. Save the returned
+For a live source, use `create_worksheet` with the confirmed filters and a
+descriptive title. Reuse an uploaded worksheet if its scope matches. Keep source columns, including transcript references. Save the returned
 `worksheetId` and `url`. Rows load asynchronously. Check the worksheet count
 against the expected copy or sample size before enriching. If incomplete,
 recheck or stop and report the gap. Check `list_worksheets` before retrying
@@ -93,7 +93,7 @@ Mark conflicting evidence unknown. If the records can't be reconciled or
 lack reliable IDs, report record counts only and omit deal totals and revenue.
 
 With one row per deal, use `pivot_table` by primary reason and outcome with
-count and sum of amount where available. Compare each reason's share within
+count and sum of amount within a single currency and amount type. Compare each reason's share within
 losses to its share within wins. Use `aggregate_table` to group losses by
 competitor and disagreements by recorded reason. Keep currencies and amount
 types separate. Report missing values.

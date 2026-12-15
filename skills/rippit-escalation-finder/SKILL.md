@@ -228,10 +228,12 @@ Roll the highest-risk cases into one digest per approved interval. Confirm the
 threshold, count, channel, timezone and policy for empty or incomplete runs.
 When the scan is incomplete, flag the data gap and avoid a misleading all-clear.
 
-Check `list_pipeline_tools` for delivery access. If `edit_pipeline` is available,
-draft the analysis, run a small read-only `create_pipeline_test` and check
-`get_pipeline_test` for success. A test can really send once per row. Require
-explicit approval for any test send and verify the recipient. Show test spend or
+Follow the [pipeline steps](../rippit/SKILL.md) when available. Check
+`list_pipeline_tools` for delivery access. Draft the analysis with `edit_pipeline`
+without sends or external writes. Use `create_pipeline_test` on a small sample
+and check `get_pipeline_test` for errors and skipped steps. A test can send
+once per row. Confirm the recipient and row count and require explicit
+approval before any external test action. Show test spend or
 `get_pipeline_cost_estimate` when available, destinations and schedule. Require
 separate explicit activation approval before `commit_pipeline`. Without pipeline
 access, return the proposed configuration and state that no watch is running.

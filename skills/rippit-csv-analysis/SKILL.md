@@ -30,7 +30,8 @@ the row unit, missing values, dates, timezone and IDs with leading zeros.
 - **More than 10,000 rows or ongoing use.** Get permission for persistent
   storage. With admin access, inspect the intended table or create one with
   `manage_api_dataset`. Confirm key uniqueness before choosing `pkey_cols`.
-  Duplicate keys overwrite rows. Use append-only for immutable events.
+  Duplicate keys overwrite rows. Use `append_only_dataset: true` for immutable
+  events without a key. Declare ID columns as strings to preserve leading zeros.
   If a table already exists, verify the target and permission to modify it.
   For a file up to 5 GB use `create_api_upload` with `table_id` or `dataset_id`
   and `format: csv`. POST all supplied form fields unchanged with the file last.
@@ -51,8 +52,7 @@ the row unit, missing values, dates, timezone and IDs with leading zeros.
    of at most 10,000 rows. Wait for expected counts before `enrich_worksheet`.
    Retain the `worksheetId` and `url`. Set `contextColumnIds` to the relevant
    text fields and supply explicit `values` for each enum. AI calls use credits.
-   Check any automatic ticket linking
-   before assuming full transcripts are available.
+   Check any automatic ticket linking before assuming full transcript coverage.
 3. Poll `get_enrich_status` with `worksheetId` and `jobId` and require
    `status: finished`. Report errors or unknown outcomes
    and reconcile filled rows before aggregating. Validate

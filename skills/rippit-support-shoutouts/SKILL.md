@@ -279,9 +279,11 @@ verification or per-post review is unavailable, send candidates to the
 requester for review only with permission. Keep shared posts manual unless
 the user explicitly approves recurring delivery to the named audience.
 
-Draft with `edit_pipeline` when available. Start with a small read-only
-`create_pipeline_test` and check `get_pipeline_test` for failures. Any test
-that sends can really send once per row and needs explicit confirmation first.
+Follow the [pipeline steps](../rippit/SKILL.md) when available. Start with
+`edit_pipeline` and exclude sends and external writes from the initial draft.
+Run `create_pipeline_test` on a small sample and check `get_pipeline_test`
+for errors and skipped steps. A test can send once per row. Verify the
+recipient and row count and get explicit approval for any external test action.
 Show test spend or `get_pipeline_cost_estimate` when available, final actions,
 recipients and schedule. Require explicit activation approval before
 `commit_pipeline`. If pipeline access is missing, return the reusable plan
