@@ -93,7 +93,7 @@ Start with `rippit` for a general question or choose one of the specialist workf
 | [rippit-chatbot-analysis](skills/rippit-chatbot-analysis/SKILL.md) | Compare bot-only and handoff outcomes and prioritize help content. |
 | [rippit-support-shoutouts](skills/rippit-support-shoutouts/SKILL.md) | Verify moments of excellent service and draft recognition posts. |
 | [rippit-aeo-seo-optimization](skills/rippit-aeo-seo-optimization/SKILL.md) | Measure AI mentions and citations and draft content around customer needs. |
-| [rippit-tool-bakeoff](skills/rippit-tool-bakeoff/SKILL.md) | Compare analytics tools on the same question and report limits. |
+| [rippit-tool-bakeoff](skills/rippit-tool-bakeoff/SKILL.md) | Compare Rippit with another analysis tool on the same question, on request. |
 
 ## License
 

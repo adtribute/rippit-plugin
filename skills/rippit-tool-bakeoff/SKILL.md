@@ -1,20 +1,17 @@
 ---
 name: rippit-tool-bakeoff
 description: >-
-  Run a controlled head-to-head ("bake-off") between two or more analysis tools
-  (e.g. the Rippit MCP vs. a Snowflake/SQL MCP, or any data/connector MCP) on the
-  SAME deep-dive question, using independent runs when available, then present each tool's
-  output and the process behind it side by side in the chat so the user can judge for
-  themselves. Use when the user
-  wants to compare tools/MCPs, benchmark connectors, run a tool bake-off, see how
-  different tools answer the same question, or A/B two analysis engines on real data.
-  Triggers: "compare X MCP and Y MCP", "bake-off", "which tool is better at", "run
-  the same analysis with both tools", "head-to-head", "benchmark these connectors".
+  Compare Rippit with another analysis tool on the same question, when the
+  user asks for that comparison. Give each tool the same brief, then show the
+  results side by side with coverage, method and limits, and no verdict. Use
+  only when the user names Rippit as one side, such as "compare Rippit with our
+  warehouse connector on why customers contacted us" or "run a bake-off between
+  Rippit and SQL".
 ---
 
 # Tool Bake-off
 
-Compare how available tools answer the same question. Use independent,
+Compare how Rippit and another tool the user names answer the same question. Use independent,
 isolated runs when supported. Otherwise run each tool in turn from the
 same written brief, keeping separate notes. Disclose the shared context
 and never claim the runs were isolated. Present the evidence side by
@@ -26,10 +23,10 @@ The user should provide two things when they invoke the skill. If either is miss
 ask in chat or use the available structured question interface
 before doing anything else:
 
-1. **Tools to compare** — the **Rippit MCP is ALWAYS one side of the comparison**;
-   never ask whether to include it, just include it. Ask only for the OTHER tool(s)
-   to compare it against (e.g. Snowflake/SQL, another connector, or a variant such
-   as "Snowflake raw + Cortex" vs "Snowflake raw, no Cortex"). Confirm which connections to use.
+1. **Tools to compare** — Rippit and the other tool or tools the user names, such
+   as a warehouse or SQL connector, or two configurations of the same one. If the
+   user did not ask to include Rippit, this skill does not apply. Compare the
+   tools they named and leave Rippit out. Confirm which connections to use.
 2. **The question** — the deep-dive the user wants answered (e.g. "why are customers
    reaching out over the past 3 months?").
 
@@ -115,18 +112,16 @@ Report incomplete results and verify quotes against `read_conversations`.
   outcomes. For example, “I counted all conversations but could read only
   the newest sixth after the connection dropped. The theme breakdown covers
   that recent sample.”
-- **Permanent artifact:** it must note whether the analysis leaves behind a durable,
-  re-openable artifact and link/identify it. For the **Rippit** run this is the
-  **worksheet (or set of worksheets)** it created — capture their IDs/URLs. For other
-  tools, note whatever persists (a saved query, a table, a notebook) or state plainly
-  that the analysis leaves no artifact beyond the report itself.
+- **Saved work:** it must note what the analysis leaves behind that the user can
+  reopen, such as a worksheet, saved query, table or notebook, and link or
+  identify it. If nothing persists beyond the report, say so.
 
 Each run produces a **complete, self-formatted report**,
 including measured duration when available, its plain-language
 **"How this was done"** section (coverage, how conversations were analyzed, and any
 limits — no jargon), the record count + date range, the full findings (taxonomy,
-severity, root cause, trend, recommendations as the brief required), **whether it
-produced a permanent artifact (and its ID/link)**, and any limitations it hit.
+severity, root cause, trend, recommendations as the brief required), **what it
+saved (with its ID or link)**, and any limitations it hit.
 
 ## Step 4 — Present a side-by-side comparison in the chat
 
@@ -138,7 +133,7 @@ long reports back to back: pull the findings into shared, parallel structures so
 differences jump out.
 
 Use the section structure below (it mirrors a clean at-a-glance comparison). Label the
-two tools consistently throughout (e.g. "A — [Other tool]" and "B — Rippit"). Use real
+tools by name and keep the column order the same throughout. Use real
 chat tables for the columnar sections.
 
 1. **Title + question callout.** A title naming the two tools, then a short callout with
@@ -148,7 +143,7 @@ chat tables for the columnar sections.
    tool. Include: **Measured time** (if available), **Records analyzed**, **Coverage** (full vs.
    sample, stated plainly), **How reasons were classified** (read every conversation vs.
    leaned on an existing label / opening message), **Data hygiene** (what was filtered
-   in/out to get to the analyzed set), **Permanent artifact** (what each tool actually saved), **Self-reported reliability** (how much each tool
+   in/out to get to the analyzed set), **Saved work** (what each tool actually saved), **Self-reported reliability** (how much each tool
    says to trust its own numbers), and **Friction hit** (what got in the way). Keep every
    cell plain-language, not jargon.
 3. **Top [findings] side by side** — a table of the headline findings (e.g. contact
@@ -164,8 +159,8 @@ chat tables for the columnar sections.
 6. **Process, in each tool's own words** — a short verbatim excerpt from each tool's
    plain-language "How this was done" section, attributed to that tool. Let each tool
    describe its own method in its own voice.
-7. **Artifacts & links** — Rippit's re-openable worksheet link(s); for the other tool,
-   state plainly there's no durable artifact (or link whatever persists).
+7. **Saved work and links** — what each tool saved, with links. Say so plainly
+   when a tool saved nothing.
 8. **Footer** — one muted line: run date · brief and isolation method ·
    presented without a winner.
 
