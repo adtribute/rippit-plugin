@@ -107,7 +107,7 @@ but keep the intent). Each judgment is made against the **full transcript**.
   bot couldn't resolve it. (`knowledge_gap` = the answer existed and a human simply knew it;
   this is the prime documentation opportunity.)
 
-For both enrichment stages, poll `get_enrich_status` with the worksheet and job IDs.
+For both enrichment stages, poll `get_enrich_status` with `worksheetId` and `jobId`.
 Require `status: finished` and check populated counts against the intended rows.
 If the job fails, stops, times out or has unknown status, report the error or gap
 and withhold conclusions based on incomplete output.
@@ -118,7 +118,9 @@ work and may have harder cases. Avoid attributing a difference to human skill
 alone. Quantify the following gaps.
 - Resolution, satisfaction, and handling quality for **bot-only** vs **handoff**
   (filter each group by the confirmed distinguishing rule). Use `aggregate_table` /
-  `pivot_table`.
+  `pivot_table`. Check `rowsTruncated` and `layout.columnGroupsTruncated` on every pivot.
+  Totals include hidden groups. Raise the affected top-N limit and check again
+  or page through `aggregate_table` grouped by both dimensions.
 - Same cuts **by contact_reason** to find topics where the bot fails but humans resolve/
   satisfy well.
 - **Escalation drivers** overall and by topic, with human resolution + satisfaction per
@@ -142,7 +144,9 @@ define a shared list of article topics, then enrich each child once.
   resolved it without a staff-only backend action?).
 
 Aggregate `kb_topic` (with `answerable_by_docs`) to rank the article opportunities. Read
-back the Q/A per top topic in manageable pages and assemble a
+back the Q/A per top topic in manageable pages. Verify answers against the
+original conversation and current policy or documentation. Flag unsupported
+answers for review and omit them from proposed instructions. Assemble a
 **KB Build Kit**: topics ranked into tiers by volume, each with its real Q→A pairs. Also
 surface the **cross-cutting question shapes** that recur across topics (e.g. "how long until
 X updates?" → one canonical latency reference; "why can't I see X?" → one permissions guide;
@@ -169,7 +173,8 @@ Show a table by topic with verified examples and prioritized actions. Produce th
 **KB Build Kit** as a document or inline Markdown containing the ranked topics and their Q→A pairs. If reconciliation ran,
 include the coverage table and an action list ordered cheapest-first (fill empty stubs →
 add synonyms → publish drafts → augment sub-questions → write net-new → audit bot retrieval).
-Link the worksheet(s) so the user can open the underlying data.
+Link the worksheet(s) so the user can open the underlying data. Keep the draft
+in chat until the user approves the destination, audience and content.
 
 ---
 

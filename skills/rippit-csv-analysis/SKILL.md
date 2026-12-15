@@ -23,18 +23,20 @@ the row unit, missing values, dates, timezone and IDs with leading zeros.
   worksheet in `list_worksheets` and verify its name, creation time and schema.
   In a terminal with the Rippit CLI use `rippit worksheets create --from-file PATH.csv`.
   For a local file with programmatic upload access, use `request_csv_upload`
-  with format `csv`, PUT the file with the returned content type and
+  with `csvName` and `format: csv`. PUT the file with the returned `contentType` and
   `x-amz-server-side-encryption: AES256`, then `finalize_csv_upload` with the same
-  artifact ID and format. Choose one path. If `importedRows` is below `totalRows`,
+  `csvName`, returned `artifactId` and format. Choose one path. If `importedRows` is below `totalRows`,
   the file was truncated. Do not treat the first rows as a random sample.
 - **More than 10,000 rows or ongoing use.** Get permission for persistent
   storage. With admin access, inspect the intended table or create one with
   `manage_api_dataset`. Confirm key uniqueness before choosing `pkey_cols`.
   Duplicate keys overwrite rows. Use append-only for immutable events.
   If a table already exists, verify the target and permission to modify it.
-  For a file up to 5 GB use `create_api_upload`, then submit the supplied
-  multipart form with the file last unless a supported stored attachment was
-  supplied. Call `start_api_upload` once. Poll `get_api_upload_status` until
+  For a file up to 5 GB use `create_api_upload` with `table_id` or `dataset_id`
+  and `format: csv`. POST all supplied form fields unchanged with the file last.
+  For an existing attachment supplied as `s3_key`, skip the POST when no upload
+  URL is returned. Keep the returned `job_id` for both subsequent calls.
+  Call `start_api_upload` once. Poll `get_api_upload_status` until
   `done` or `failed`. Check received, written and rejected counts before analysis.
   Without persistent access, offer disjoint smaller worksheets or an agreed sample.
 
@@ -47,9 +49,12 @@ the row unit, missing values, dates, timezone and IDs with leading zeros.
    [Rippit worksheet checks](../rippit/SKILL.md) if available. Reuse the
    uploaded worksheet or use `create_worksheet` on a table in disjoint slices
    of at most 10,000 rows. Wait for expected counts before `enrich_worksheet`.
-   Identify which columns contain evidence. Check any automatic ticket linking
+   Retain the `worksheetId` and `url`. Set `contextColumnIds` to the relevant
+   text fields and supply explicit `values` for each enum. AI calls use credits.
+   Check any automatic ticket linking
    before assuming full transcripts are available.
-3. Poll `get_enrich_status` and require `status: finished`. Report errors or
-   unknown outcomes and reconcile filled rows before aggregating. Validate
+3. Poll `get_enrich_status` with `worksheetId` and `jobId` and require
+   `status: finished`. Report errors or unknown outcomes
+   and reconcile filled rows before aggregating. Validate
    examples against the original cells. Link the worksheet, state the covered
    population and include a reproducible breakdown of the result.

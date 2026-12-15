@@ -30,7 +30,7 @@ The alternative (running additional enrichments in-place on filtered rows of the
 
 1. `list_data_sources` → source table, or `list_worksheets` → an existing parent.
 2. `describe_table` → date column, conversation id column (`external_id`), enum columns.
-3. `aggregate_table` on relevant enums to read actual labels.
+3. `aggregate_table` on relevant enums. Resolve option IDs with `describe_column` before filtering.
 4. State the **starting population** and the **segment you intend to drill into** to the user.
 
 ---
@@ -44,13 +44,13 @@ Keep a running note of the row count at each level so the funnel is visible (e.g
    Above 10,000 rows use disjoint partitions or a declared random sample.
    Wait for each copy to reach its expected count before enriching at any level.
 2. `read_table` to confirm rows → `enrich_worksheet` with broad classifying columns (enough to identify which subset is worth drilling into). Batch into one call; catch-all on every enum.
-3. At every level poll `get_enrich_status` until terminal. Require `status: finished`
+3. At every level poll `get_enrich_status` with `worksheetId` and `jobId` until terminal. Require `status: finished`
    and verify filled counts before `aggregate_table`. Report failures and unknown
    outcomes and stop the drill if output is incomplete.
 
 **Each subsequent level (N+1):**
 1. **Define the filter** that isolates the interesting subset of level N's rows (e.g. `where primary_driver = "billing_dispute" AND severity >= 4`).
-2. `create_worksheet` from level N's worksheet restricted to that subset. This child is a strict subset.
+2. `create_worksheet` from level N's worksheet restricted to that subset. Require a nonempty strict subset. If the filter selects all rows or none, stop and refine it.
 3. Confirm rows, then `enrich_worksheet` with **deeper, more specific columns** than the parent — finer subcategories, exact failure mechanics, verbatim quotes, sequence-of-events. The whole point is that you can afford richer per-row judgment because the population is smaller and more homogeneous.
 4. Apply the same completion and coverage checks as level 0.
 5. Decide: drill again into a sub-subset, or stop.

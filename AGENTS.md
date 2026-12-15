@@ -8,6 +8,8 @@ This repository packages the official **Rippit** plugin for AI coding agents and
 - **Authentication:** OAuth 2.1 browser authorization scoped to the signed-in user's Rippit workspace. There are no static API keys or tokens in this repository—never ask users to paste credentials into chat or commit secrets here.
 - **Unauthenticated / `401` handling:** If `https://mcp.rippit.com/mcp` returns `401 Unauthorized` and no browser authorization prompt opens, tell the user to create or sign in to a Rippit account at `https://app.rippit.com/signup` and then reconnect the `rippit` MCP server (for example, `/mcp` in Claude Code) to complete OAuth sign-in.
 - For analysis, read the [general Rippit skill](skills/rippit/SKILL.md) for source discovery, the 10,000-row copy limit, enrichment status and verified evidence. Follow the current tool schemas for the connected workspace.
+- Before enrichment, verify that the intended rows have loaded. Only a `finished` status confirms success. Check populated counts before drawing conclusions.
+- Keep drafts in chat until the user approves the exact destination and content.
 - For recurring work draft a Rippit pipeline when available. Tests can cause real sends and writes. Confirm external test actions and obtain separate, explicit approval for activation.
 
 ## Using the skills
@@ -17,9 +19,13 @@ Skills live in `skills/<skill-name>/SKILL.md` and follow the [Agent Skills](http
 | Skill | When to use |
 | --- | --- |
 | `rippit` | Analyze business records, create worksheets and build Rippit pipelines. |
-| `rippit-win-loss` | Compare deal outcomes with what buyers actually said. |
-| `rippit-competitive-intelligence` | Track competitor mentions, evaluation criteria and switching signals. |
-| `rippit-account-monitor` | Identify customer risk or growth signals and draft a recurring watch. |
+| `rippit-win-loss-analysis` | Compare won and lost deals against buyer quotes, CRM reasons and deal value. |
+| `rippit-renewal-risk-watch` | Track renewal risk, changes in usage and expansion opportunities by account. |
+| `rippit-competitor-threat-alert` | Compare rivals, update sales battlecards and flag customers considering a switch. |
+| `rippit-churn-risk-bug-watch` | Prioritize reported bugs by affected accounts, blocked work and revenue. |
+| `rippit-feature-gap-analysis` | Rank missing capabilities by customer impact and deals at stake. |
+| `rippit-launch-feedback` | Track praise, confusion, friction and bugs after a launch. |
+| `rippit-voice-of-customer-monitor` | Collect verified customer phrases by theme and audience for messaging research. |
 | `rippit-csv-analysis` | Choose an import path and verify coverage before analyzing a CSV. |
 | `rippit-aeo-seo-optimization` | Measure AI mentions and citations and draft search content from customer evidence. |
 | `rippit-chatbot-analysis` | Compare chatbot vs. human agent performance, find deflection gaps, and prioritize KB updates. |

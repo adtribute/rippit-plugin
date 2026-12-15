@@ -29,7 +29,7 @@ Before any research, confirm direction. Ask the user, in one message:
    and language or market if these affect the comparison.
 3. **Scope** — agree on deliverables and a small set or budget for paid model
    searches. Do not send private quotes, identifiers or confidential details to
-   external search tools. If research is unavailable or declined, proceed with
+   external search tools. Never purchase credits or change billing. If research is unavailable or declined, proceed with
    the internal analysis and flag unmeasured visibility.
 
 ## Phase 1 — Strategy & outline
@@ -74,7 +74,8 @@ Do not assume which table to use. **Discover generically:**
    `verbatim_quote` (short, self-contained, quote-worthy line), and `speaker_role`
    (customer vs. employee). Give every enum an explicit "other/unknown" escape
    value so rows the model can't judge aren't force-fit.
-5. **Check results** — poll `get_enrich_status`. Require `status: finished` and
+5. **Check results** — poll `get_enrich_status` with `worksheetId` and `jobId`.
+   Require `status: finished` and
    verify filled counts. Report errors and unknown outcomes and exclude any
    incomplete run from claims.
 6. **Extract evidence** — use `aggregate_table` for frequencies and denominators.
@@ -157,8 +158,8 @@ Use the per-piece structure template below.
 ## Phase 6 — Deliver the drafts
 
 Return the prioritized strategy, visibility baseline and requested pieces in chat
-or local Markdown. Write to a connected document service only when requested
-and the destination is clear. Keep internal evidence links out of public copy.
+or local Markdown. Write to a connected document service only after the user
+approves the content, audience and destination. Keep internal evidence links out of public copy.
 Do not publish to a live site without explicit approval.
 
 Suggest a follow-up comparison using the frozen prompts and models after

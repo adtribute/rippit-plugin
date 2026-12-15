@@ -11,11 +11,13 @@ Ask your AI assistant to analyze sales calls, support tickets, customer accounts
 | Win/loss analysis | Why did we lose deals last quarter? Compare the CRM reason with what buyers said on calls. |
 | Competitive intelligence | Which competitors came up more often this month? Show me what buyers preferred about them. |
 | Account monitoring | Draft a weekly renewal risk digest for account owners. Show a sample before turning it on. |
+| Product feedback | Which bugs are blocking renewals, and how did feedback change after our launch? |
+| Voice of the customer | What words do buyers use to describe the problem our product solves? |
 | CSV analysis | Group the feedback in this CSV by root cause. How many rows did you analyze, and which examples support the top three themes? |
 | Customer support | Where do bot handoffs end in a resolution, and which help articles would close the gap? |
 | AI search visibility | Which buyer questions lead AI assistants to cite our competitors? Compare their sources with ours. |
 
-A worksheet is a snapshot of up to 10,000 rows. For larger analyses, the skills guide your assistant to split the work or explain what it sampled. AI enrichment and model searches can [use credits](https://docs.rippit.com/billing). [Pipelines](https://docs.rippit.com/pipelines/overview) can run on a schedule. Review the recipients, actions and cost before activation. Even a test can deliver real messages.
+A worksheet copies up to 10,000 rows at a time. For larger analyses, the skills guide your assistant to split the work or explain what it sampled. AI enrichment and model searches can [use credits](https://docs.rippit.com/billing). [Pipelines](https://docs.rippit.com/pipelines/overview) can run on a schedule. Review the recipients, actions and cost before activation. Even a test can deliver real messages. Approve test sends and activation separately.
 
 ## Install
 
@@ -72,12 +74,18 @@ Start a new session and ask **“Use Rippit to list my data sources.”** Which 
 
 ## Bundled skills
 
+Start with `rippit` for a general question or choose one of the specialist workflows below.
+
 | Skill | What it does |
 | --- | --- |
 | [rippit](skills/rippit/SKILL.md) | Discover data, validate coverage, verify evidence and draft recurring pipelines. |
-| [rippit-win-loss](skills/rippit-win-loss/SKILL.md) | Explain closed outcomes with buyer evidence at the deal level. |
-| [rippit-competitive-intelligence](skills/rippit-competitive-intelligence/SKILL.md) | Track rivals, switching reasons and objections for a sales battlecard. |
-| [rippit-account-monitor](skills/rippit-account-monitor/SKILL.md) | Combine renewal, usage and conversation signals in a one-time or recurring account brief. |
+| [rippit-win-loss-analysis](skills/rippit-win-loss-analysis/SKILL.md) | Compare won and lost deals against buyer quotes, CRM reasons and deal value. |
+| [rippit-renewal-risk-watch](skills/rippit-renewal-risk-watch/SKILL.md) | Track renewal risk, changes in usage and expansion opportunities by account. |
+| [rippit-competitor-threat-alert](skills/rippit-competitor-threat-alert/SKILL.md) | Compare rivals, update sales battlecards and flag customers considering a switch. |
+| [rippit-churn-risk-bug-watch](skills/rippit-churn-risk-bug-watch/SKILL.md) | Prioritize reported bugs by affected accounts, blocked work and revenue. |
+| [rippit-feature-gap-analysis](skills/rippit-feature-gap-analysis/SKILL.md) | Rank missing capabilities by customer impact and deals at stake. |
+| [rippit-launch-feedback](skills/rippit-launch-feedback/SKILL.md) | Track praise, confusion, friction and bugs after a launch. |
+| [rippit-voice-of-customer-monitor](skills/rippit-voice-of-customer-monitor/SKILL.md) | Collect verified customer phrases by theme and audience for messaging research. |
 | [rippit-csv-analysis](skills/rippit-csv-analysis/SKILL.md) | Import a CSV, reconcile rows and analyze structured or free-text data. |
 | [rippit-double-click](skills/rippit-double-click/SKILL.md) | Drill into a progressively narrower subset when explicitly requested. |
 | [rippit-escalation-finder](skills/rippit-escalation-finder/SKILL.md) | Rank unresolved risks and draft a Slack digest. |

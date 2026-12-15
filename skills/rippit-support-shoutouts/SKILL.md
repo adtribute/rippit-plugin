@@ -82,7 +82,7 @@ sentiment, CSAT, resolution, and any pre-computed/AI-enriched fields (sentiment,
 If multiple sources exist, prefer the one that already has enrichment columns —
 it saves work — but verify those columns are actually populated (see Step 3).
 
-Inspect the schema before querying so you know the real column identifiers and
+Use `list_data_sources` and `describe_table` before querying so you know the real column identifiers and
 their distinct values. Don't guess column names.
 
 ---
@@ -127,7 +127,8 @@ not a one-line summary — the extra-mile behavior and the gratitude live in the
 back-and-forth.
 
 Score each candidate on two dimensions. Batch the scores and quotes in
-`enrich_worksheet`. Poll `get_enrich_status` and require `status: finished`.
+`enrich_worksheet`. Poll `get_enrich_status` with `worksheetId` and `jobId`
+and require `status: finished`.
 Report any error or unknown outcome and check populated counts across
 slices. Do not select or send winners from an incomplete run. For a small
 set without enrichment access, read each transcript directly.

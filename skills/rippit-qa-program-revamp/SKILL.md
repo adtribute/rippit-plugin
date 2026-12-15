@@ -56,7 +56,7 @@ Ground the conversation in what actually exists so your questions are concrete.
 
 1. List the available source-of-truth data tables / conversation sources (e.g. a
    Rippit-style `list_data_sources`, a data-warehouse connector, an uploaded
-   export). Inspect the schema of the most relevant ticket/conversation table to
+   export). Inspect the relevant ticket table with `describe_table` in Rippit to
    see what's already captured (status, timestamps, channel, subject, agent) vs.
    what must be derived from transcripts.
 2. Take stock of **other connectors available in this session**. Discover tools
@@ -139,8 +139,8 @@ examples to propose open-ended labels. Merge synonyms, then supply explicit
 `enum` values including an unknown option. Wait for the expected row count
 before calling `enrich_worksheet`. Batch related measures together.
 
-For the pilot and full run, poll `get_enrich_status` with the worksheet and
-job IDs. Require `status: finished` and check filled counts before using the
+For the pilot and full run, poll `get_enrich_status` with `worksheetId`
+and `jobId`. Require `status: finished` and check filled counts before using the
 output. If a job fails, stops, times out or has unknown status, report the gap
 and withhold the affected conclusions. Inspect distributions and verify examples
 against `read_conversations`. Refine ambiguous categories in the pilot.
@@ -177,7 +177,8 @@ If no business-context source exists, still deliver the at-risk *queue* (account
 
 Lead with the finding that most affects the chosen decision. Show eligible
 and scored counts, time window, missing data, rates and sample limits. Include
-verified examples, exact worksheet links and 2–4 actions with owners.
+verified examples, exact worksheet links and 2–4 actions with owners. Keep the
+report in chat until the user approves the content, audience and destination.
 
 ### Step 8 — Offer a recurring Rippit pipeline
 

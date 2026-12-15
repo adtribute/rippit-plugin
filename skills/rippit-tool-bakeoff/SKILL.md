@@ -43,7 +43,7 @@ Do not start work until both are known.
 Restate the question and identify the available connections. Agree on the
 population, date range, unit of analysis and any limits on cost or sampling.
 
-## Step 2 — Beef up the question (then proceed)
+## Step 2 — Write the common brief
 
 A thin question produces thin, hard-to-differentiate answers. Deepen the user's
 question into a rigorous brief by layering in the dimensions below **that are
@@ -78,11 +78,14 @@ data between connectors. Keep proposed external actions as drafts in chat.
 
 ## Step 3 — Run each comparison
 
+Check access to Rippit and the comparison tool. If either is missing, give the user the same brief
+to run independently in both tools and wait for the results. Never simulate a missing run.
+
 Give isolated workers the same brief if available, or apply these rules to
 each sequential run. For Rippit, use the [worksheet checks](../rippit/SKILL.md)
 if available. Compare matching and loaded row counts. Above 10,000 rows per
 copy, partition or report a representative sample. If enriching, poll
-`get_enrich_status` and require `status: finished` and verified coverage.
+`get_enrich_status` with `worksheetId` and `jobId` and require `status: finished` and verified coverage.
 Report incomplete results and verify quotes against `read_conversations`.
 
 - **Data access:** use only the assigned connection. Discover its capabilities
@@ -109,16 +112,9 @@ Report incomplete results and verify quotes against `read_conversations`.
   words and explain *why it matters for trusting the answer*, not list the machinery.
   Drop the jargon: no tool/function names, error codes, parameters, "pagination,"
   "tokens," "enrichment," "DSL," and the like. Translate the mechanics into plain
-  outcomes. For example, instead of *"search_conversations paged 12× at 150/page; pages
-  exceeded the token cap so I persisted them to temp files and grepped Body: lines;
-  ERR_NETWORK_CHANGED on retries; 16% body sample, recency-weighted"*, write something
-  like *"I was able to pull exact totals for the whole period, but I could only read the
-  full text of about 1 in 6 conversations — the newest ones — because the connection
-  kept dropping on larger pulls. So the overall counts are solid, but the breakdown of
-  themes is a directional estimate from a recent sample, not an exact read of every
-  conversation."* Keep it honest and specific about coverage and limits; just make it
-  readable. This section is what lets the user judge how much to trust each report, so
-  it can't be a sanitized everything-went-great summary.
+  outcomes. For example, “I counted all conversations but could read only
+  the newest sixth after the connection dropped. The theme breakdown covers
+  that recent sample.”
 - **Permanent artifact:** it must note whether the analysis leaves behind a durable,
   re-openable artifact and link/identify it. For the **Rippit** run this is the
   **worksheet (or set of worksheets)** it created — capture their IDs/URLs. For other

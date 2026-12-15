@@ -1,7 +1,7 @@
 {
   "name": "rippit",
-  "version": "0.2.0",
-  "description": "Analyze sales calls, support tickets, customer accounts and CSVs with Rippit. Find why deals close, track competitors, spot renewal risks and save the evidence in worksheets. Build pipelines for recurring reports and alerts.",
+  "version": "0.3.0",
+  "description": "Analyze sales calls, support tickets, product feedback and CSVs in Rippit. Explain wins and losses, spot renewal risks, and trace findings to customer evidence. Save worksheets and build pipelines for recurring reports and alerts.",
   "author": {
     "name": "Rippit",
     "email": "help@rippit.com",
@@ -14,16 +14,14 @@
     "conversation-analytics",
     "win-loss-analysis",
     "competitive-intelligence",
-    "account-monitoring",
-    "csv-analysis",
-    "customer-support",
+    "churn-risk",
+    "product-feedback",
     "voice-of-customer",
+    "customer-support",
     "support-qa",
+    "csv-analysis",
     "pipelines",
     "ai-search"
   ],
-  "privacyPolicyUrl": "https://rippit.com/privacy-policy",
-  "termsOfServiceUrl": "https://rippit.com/terms-of-service",
-  "documentationUrl": "https://docs.rippit.com/mcp-server/overview",
-  "supportUrl": "https://docs.rippit.com/troubleshooting"
+  "privacyPolicyUrl": "https://rippit.com/privacy-policy"
 }
