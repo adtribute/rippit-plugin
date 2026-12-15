@@ -1,5 +1,6 @@
 {
   "name": "rippit",
+  "displayName": "Rippit",
   "version": "0.3.0",
   "description": "Analyze sales calls, support tickets, product feedback and CSVs in Rippit. Explain wins and losses, spot renewal risks, and trace findings to customer evidence. Save worksheets and build pipelines for recurring reports and alerts.",
   "author": {
@@ -23,5 +24,9 @@
     "pipelines",
     "ai-search"
   ],
-  "privacyPolicyUrl": "https://rippit.com/privacy-policy"
+  "icon": "./assets/logo.svg",
+  "documentationUrl": "https://docs.rippit.com/clients/claude/end-user",
+  "supportUrl": "https://docs.rippit.com/troubleshooting",
+  "privacyPolicyUrl": "https://rippit.com/privacy-policy",
+  "termsOfServiceUrl": "https://rippit.com/terms-of-service"
 }
