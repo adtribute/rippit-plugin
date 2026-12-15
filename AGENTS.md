@@ -29,7 +29,7 @@ Skills live in `skills/<skill-name>/SKILL.md` and follow the [Agent Skills](http
 | `rippit-csv-analysis` | Choose an import path and verify coverage before analyzing a CSV. |
 | `rippit-aeo-seo-optimization` | Measure AI mentions and citations and draft search content from customer evidence. |
 | `rippit-chatbot-analysis` | Compare chatbot vs. human agent performance, find deflection gaps, and prioritize KB updates. |
-| `rippit-double-click` | Iteratively drill deeper into a strict subset of tickets. Only invoke when explicitly requested; do not auto-trigger. |
+| `rippit-double-click` | Drill into one identified segment in stages, with a child worksheet for each level. |
 | `rippit-escalation-finder` | Surface brewing legal, PR, exec, or churn-risk escalations and prepare a Slack digest. |
 | `rippit-qa-program-revamp` | Design or run a ticket-insights QA program measuring root cause, avoidability, and churn risk across every ticket. |
 | `rippit-support-shoutouts` | Find standout customer support interactions and draft recognition posts; never post to a shared channel without explicit user confirmation. |
@@ -41,5 +41,6 @@ Skills live in `skills/<skill-name>/SKILL.md` and follow the [Agent Skills](http
 - `.claude-plugin/plugin.json`, `.codex-plugin/plugin.json`, `.cursor-plugin/plugin.json`, and `.mcp.json` provide platform-specific manifests for Claude Code, Codex, and Cursor.
 - When updating plugin metadata (`version`, `description`, `keywords`, `author`, `homepage`, `repository`, `license`), keep root `plugin.json` and the platform-specific manifests in sync.
 - Keep `skills/*/SKILL.md` frontmatter `name` identical to its parent directory name and list every skill here and in the README.
+- Write each skill `description` for the person who installs the plugin. Say what the skill does in Rippit, then when to use it, in two or three sentences. Leave out trigger phrases that another tool's request would also match.
 - The general skill adapts the [Rippit installer skill](https://docs.rippit.com/.well-known/skills/rippit/SKILL.md). Compare workflow changes with that source. Keep the essential checks in each specialist skill so it can be installed on its own.
 - Follow [the validation workflow](.github/workflows/validate.yml) for schema, metadata, skill and client discovery checks. They require no Rippit sign-in.
