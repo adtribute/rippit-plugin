@@ -1,13 +1,11 @@
 ---
 name: rippit-chatbot-analysis
 description: >-
-  Analyze support conversations to find where an AI chatbot underperforms and human
-  agents excel, turn those gaps into a prioritized knowledge-base build list, and (when a
-  help center is connected) reconcile the gaps against existing documentation. Works with
-  any helpdesk, any chatbot, and any help center. Use when the user asks to: analyze
-  chatbot / bot gaps, compare bot vs agent (human) performance, run a deflection analysis,
-  understand why the bot escalates or hands off, decide what the bot should be able to
-  handle, find knowledge-base or documentation gaps, or improve / train the chatbot.
+  Compare bot-only and handed-off support conversations in Rippit to find where
+  a chatbot falls short, then rank the help articles that would close the gap.
+  When a help center is connected, check the gaps against existing articles.
+  Use for chatbot gap analysis, bot versus agent comparisons, deflection
+  analysis, handoff reasons and knowledge-base gaps.
 ---
 
 # Bot deflection gap analysis
@@ -16,7 +14,7 @@ Find where the chatbot fails but humans succeed, and turn that into concrete act
 new/updated help articles, and (if a help center is connected) a coverage reconciliation
 that separates "content doesn't exist" from "content exists but the bot can't find it."
 
-This skill is intentionally **generic**. Customers run different helpdesks (Zendesk,
+This skill is intentionally **generic**. Teams run different helpdesks (Zendesk,
 Intercom, Salesforce, Gladly, Kustomer, Front, …), different chatbots (Fin, Zendesk bot,
 Ada, a custom LLM agent, …), and different help centers (Intercom Articles, Zendesk Guide,
 a public site, or none). **Never assume** how any of these are wired. Confirm the three
@@ -34,7 +32,7 @@ before quoting anyone. Use the host's question interface or ask in chat.
 ## MANDATORY: confirm these three things first
 
 Do not skip. Ask one concise set of questions. These are the
-only parts that vary by customer, and getting them wrong invalidates the whole analysis.
+only parts that vary by setup, and getting them wrong invalidates the whole analysis.
 
 ### 1. The data source
 - Call `list_data_sources` and look for the table of support conversations/tickets. There
@@ -44,7 +42,7 @@ only parts that vary by customer, and getting them wrong invalidates the whole a
   source (e.g. only `intercom`) or analyze all.
 
 ### 2. How to distinguish bot-handled vs bot-escalated-to-human
-This is customer- and tool-specific. `describe_table` / `describe_column` first, then ask
+This depends on the helpdesk and the bot. `describe_table` / `describe_column` first, then ask
 the user to confirm the exact rule. Common signals:
 - **Tags** (e.g. `fin handled`, `fin escalated`, `bot resolved`, `handoff`, `agent bot`).
 - **A team/assignee field** (bot team vs a human team), or presence of any human agent in
@@ -90,7 +88,7 @@ Merge synonyms and define explicit `enum` values plus `unknown`. Freeze this lis
 for every slice so the two groups can be compared.
 
 ### Step C — Enrich each worksheet in one call
-Add these columns with `enrich_worksheet` (adapt names/labels to the customer's product,
+Add these columns with `enrich_worksheet` (adapt names/labels to the user's product,
 but keep the intent). Each judgment is made against the **full transcript**.
 
 - **contact_reason** — `enum` with the agreed pilot labels: the customer's primary reason for
@@ -180,7 +178,7 @@ in chat until the user approves the destination, audience and content.
 
 ## Pitfalls & verification
 - **Confirm, don't assume** the data source, the bot/handoff rule, and the help-center
-  connection — every customer differs. This is the whole point of the skill.
+  connection — every setup differs. This is the whole point of the skill.
 - **Verify the bot/handoff split empirically** (tag overlap) before analyzing.
 - **Batch enrichment** into one call per worksheet; poll to completion; never ask the user
   to check back later.

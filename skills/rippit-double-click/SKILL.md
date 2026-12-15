@@ -1,27 +1,29 @@
 ---
 name: rippit-double-click
-description: Go progressively DEEPER on a specific customer question with the Rippit MCP by repeatedly narrowing into a SUBSET of the SAME tickets. Enrich a worksheet, filter to the interesting subset, build a child worksheet over just those rows, and enrich it more richly; repeat. The population only NARROWS each step. Use to drill into one already-identified segment. Only use when explicitly invoked (e.g. via its slash command); do not auto-trigger from topic detection.
+description: >-
+  Drill into one segment of a Rippit worksheet in stages. Filter an enriched
+  worksheet to the subset of interest, copy that subset to a child worksheet,
+  classify it in more detail and repeat. Use when the user asks to double-click,
+  drill down or go deeper on a segment they have already identified.
 ---
 
-# Rippit Double-Click (drill into a subset)
+# Double-click into a segment
 
 A reusable pattern for drilling into a known segment. Start broad, identify the interesting subset, then create a child worksheet over just that subset and enrich it more richly. Each step is a strict subset of the prior step. Stop when the segment is understood at the granularity the user needs.
 
 Use the [Rippit worksheet checks](../rippit/SKILL.md) when available. If the
 next step needs different tickets, stop and describe the new population separately.
 
-## The filter route (this skill's chosen implementation)
-
-There are two valid ways to double-click; **this skill uses the child-worksheet route**:
+## Use a child worksheet for each level
 
 > Enrich the parent worksheet → filter to the interesting subset → `create_worksheet` over that subset → enrich the child more deeply → repeat.
 
-The alternative (running additional enrichments in-place on filtered rows of the SAME worksheet) is intentionally NOT the default here. Use the child-worksheet route so each depth level persists as its own worksheet the user can open, aggregate, and report on independently.
+Enriching filtered rows of the same worksheet in place also works. Prefer a child worksheet so each level persists as something the user can open, aggregate and report on independently.
 
 ## Workflow overview
 
-1. **Setup (main turn).** Discover source, confirm columns/labels, name the segment to drill into.
-2. **Drill loop.** Each level: enrich → find the subset → child worksheet on that subset → deeper enrich. Run sequentially in the main turn (each level depends on the last).
+1. **Setup.** Discover source, confirm columns/labels, name the segment to drill into.
+2. **Drill loop.** Each level: enrich → find the subset → child worksheet on that subset → deeper enrich. Run the levels in order, since each depends on the last.
 3. **Deliver** the deepest finding with the trail of narrowing.
 
 ---

@@ -1,17 +1,11 @@
 ---
 name: rippit-support-shoutouts
 description: >-
-  Find the best "above and beyond" customer-support conversations — where an
-  agent went the extra mile and the customer was visibly grateful — and turn
-  them into a polished recognition message for Slack (or another chat channel).
-  Use this whenever someone wants to celebrate, recognize, or shout out support
-  agents; surface "great support moments," "wins," "kudos," or "appreciation"
-  stories from support tickets/conversations; build a team recognition post; or
-  schedule a recurring support-wins digest. Trigger it even if the person only
-  says something like "find me some great support interactions to highlight" or
-  "put together a kudos post for the support team" — this skill defines the full
-  find → rank → draft → test-in-DM → confirm-channel → (optionally) schedule
-  workflow, and it never posts to a shared channel without explicit confirmation.
+  Find support conversations in Rippit where an agent went well beyond the
+  usual and the customer said so, verify the quotes and draft a recognition
+  post for Slack or another chat tool. Use for support shout-outs, kudos or
+  team-wins posts and a recurring support-wins digest. Sends nothing to a
+  shared channel without explicit confirmation.
 ---
 
 # Support Shout-out Builder

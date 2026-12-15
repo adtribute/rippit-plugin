@@ -1,18 +1,11 @@
 ---
 name: rippit-qa-program-revamp
 description: >-
-  Build and run a repeatable "ticket-insights" QA program that measures something
-  meaningful on EVERY support ticket — contact reason, root cause, avoidability,
-  resolution quality, product signal, and churn/at-risk — instead of just scoring
-  agents. Use this whenever the user wants to redesign, rebuild, or stand up a QA
-  or support-analytics program; shift QA from agent scorecards to ticket/insight
-  focus; systematically tag, classify, or score every ticket; find contact
-  drivers, avoidable volume, product feedback, or at-risk accounts from support
-  conversations; or set up a recurring support-insights readout. Trigger even if
-  the user doesn't say "QA" — e.g. "what should we measure on every ticket",
-  "turn our support tickets into insights", "find what's driving contacts",
-  "which tickets put revenue at risk". Works with ANY helpdesk or conversation
-  data source and ANY set of connectors; do not assume a specific integration.
+  Design and run a support QA program in Rippit that classifies every ticket
+  by contact reason, root cause, avoidability, resolution quality, product
+  signal and customer risk. Use when the user wants to redesign or set up a
+  QA or ticket-insights program, decide what to measure on every ticket, or
+  schedule a recurring support-insights readout.
 ---
 
 # Ticket-Insights Program Builder
@@ -47,23 +40,21 @@ topics that look tidy but drive no action.
 
 ## Workflow
 
-Follow these steps in order. Use a task list to track them. Don't skip the
+Follow these steps in order. Don't skip the
 elicitation step (Step 2) — getting the goals right is the whole game.
 
 ### Step 1 — Discover the data and connectors (before asking anything heavy)
 
 Ground the conversation in what actually exists so your questions are concrete.
 
-1. List the available source-of-truth data tables / conversation sources (e.g. a
-   Rippit-style `list_data_sources`, a data-warehouse connector, an uploaded
-   export). Inspect the relevant ticket table with `describe_table` in Rippit to
+1. List the available ticket and conversation sources with `list_data_sources`
+   (a connected warehouse or an uploaded export can also hold them). Inspect the relevant ticket table with `describe_table` in Rippit to
    see what's already captured (status, timestamps, channel, subject, agent) vs.
    what must be derived from transcripts.
-2. Take stock of **other connectors available in this session**. Discover tools
-   that could supply business context.
-   CRM/Salesforce/HubSpot (account value, ARR, tier), help center (docs to
-   reconcile against), Slack/email (escalations), product analytics. You will use
-   these later to enrich and to size at-risk tickets.
+2. Note which **other connectors the user has connected** that could supply
+   business context: a CRM (account value, ARR, tier), a help center (docs to
+   reconcile against), chat or email (escalations), product analytics. Ask before
+   reading from them. They help later to enrich and to size at-risk tickets.
 3. If no ticket data is reachable at all, say so plainly and offer paths: connect a
    helpdesk/warehouse connector, or upload an export. Don't fabricate data.
 
