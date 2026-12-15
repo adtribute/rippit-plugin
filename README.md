@@ -2,84 +2,99 @@
 
 # Rippit plugin
 
-Use Rippit to answer questions about customers across sales calls, support tickets, CRM records and other business data. The plugin connects your AI tool to Rippit and includes 14 workflows for sales, customer success, product, marketing and support.
+Ask your AI assistant to analyze sales calls, support tickets, customer accounts and CSVs in Rippit. It can classify records, count patterns and link findings to the original evidence. Reopen the analysis in a saved worksheet or use a pipeline to keep monitoring new activity.
 
-## What you can do with it
+## Try it
 
-- **Explain a sales outcome.** Ask “Why did we lose deals last quarter?” Compare the reasons buyers gave with the ones your team recorded in the CRM.
-- **Spot renewal risks.** Find accounts discussing a switch and see which concerns keep coming up.
-- **Prioritize product work.** Rank bugs and feature gaps by the accounts they affect. Check what customers say after a launch.
-- **Write in your customers' words.** Collect the phrases different audiences use to describe a problem and verify them against the original messages.
+| Workflow | Example request |
+| --- | --- |
+| Win/loss analysis | Why did we lose deals last quarter? Compare the CRM reason with what buyers said on calls. |
+| Competitive intelligence | Which competitors came up more often this month? Show me what buyers preferred about them. |
+| Account monitoring | Draft a weekly renewal risk digest for account owners. Show a sample before turning it on. |
+| Product feedback | Which bugs are blocking renewals, and how did feedback change after our launch? |
+| Voice of the customer | What words do buyers use to describe the problem our product solves? |
+| CSV analysis | Group the feedback in this CSV by root cause. How many rows did you analyze, and which examples support the top three themes? |
+| Customer support | Where do bot handoffs end in a resolution, and which help articles would close the gap? |
+| AI search visibility | Which buyer questions lead AI assistants to cite our competitors? Compare their sources with ours. |
 
-Rippit can analyze connected data from tools such as Gong, Salesforce, Zendesk, Intercom and Snowflake, as well as uploaded files. It adds AI columns to saved worksheets so you can group results, check the underlying records and revisit the analysis. Revenue breakdowns require reliable account or deal IDs and amounts.
+A worksheet copies up to 10,000 rows at a time. For larger analyses, the skills guide your assistant to split the work or explain what it sampled. AI enrichment and model searches can [use credits](https://docs.rippit.com/billing). [Pipelines](https://docs.rippit.com/pipelines/overview) can run on a schedule. Review the recipients, actions and cost before activation. Even a test can deliver real messages. Approve test sends and activation separately.
 
 ## Install
 
-**Cursor.** Install from the [Cursor marketplace](https://cursor.com/marketplace), or add this repository as a plugin source.
+Choose one setup path. A plugin bundles the skills and MCP connection. If you already installed the plugin, skip manual MCP setup to avoid duplicate tools.
 
-**Claude Code.** Install the plugin from this repository's marketplace:
+### Claude Code
 
-```
+Run this in Claude Code (2.1.275 or newer).
+
+```text
 /plugin install rippit --marketplace adtribute/rippit-plugin
 ```
 
-On older versions, run `/plugin marketplace add adtribute/rippit-plugin` first, then `/plugin install rippit`.
+On earlier versions, add the marketplace and install the plugin in two steps.
 
-**Codex.** Install `rippit` from the plugin marketplace.
+```text
+/plugin marketplace add adtribute/rippit-plugin
+/plugin install rippit@rippit
+```
 
-**Grok.** Install `rippit` from the plugin marketplace.
+### Codex and ChatGPT
 
-**Skills CLI ([skills.sh](https://skills.sh)).** Install the bundled Rippit skills into Claude Code, Cursor, Codex, and other compatible agents:
+Open the [Rippit listing](https://chatgpt.com/plugins/plugin_asdk_app_6a860a7e55888191a2186b19e03fe4b1) or search for **Rippit** under `/plugins` in the Codex CLI. Install, sign in and start a new session. See [Codex setup](https://docs.rippit.com/clients/codex) for the IDE extension and manual options.
+
+### Cursor and Grok Build
+
+Install Rippit from the [marketplace](https://cursor.com/marketplace) if available, or follow the [Grok Build connection steps](https://docs.rippit.com/clients/grok-build) for MCP access. If you connect only the server, install the skills separately.
+
+### Skills CLI
+
+[Skills CLI](https://skills.sh/docs/cli) installs the workflows. Connect the Rippit MCP server separately if it is missing.
 
 ```sh
 npx skills add adtribute/rippit-plugin
 ```
 
-**Agent Plugins compatible clients.** Point any client supporting the [Agent Plugins](https://agent-plugins.org/specification) standard at this repository (`plugin.json`, `mcp.json`, and `skills/`).
+### Other clients
 
-**Any other MCP client.** Point it at the server directly:
+Point [Agent Plugins](https://agent-plugins.org/specification) clients at this repository. The portable package uses `plugin.json`, `mcp.json` and `skills/`.
+
+For MCP-only clients, add `https://mcp.rippit.com/mcp` with Streamable HTTP. Clients that accept an `mcpServers` configuration can use this entry.
 
 ```json
 { "mcpServers": { "rippit": { "type": "http", "url": "https://mcp.rippit.com/mcp" } } }
 ```
 
-## Authentication
+## Sign in and verify
 
-The server is remote and authenticates with OAuth 2.1. On first use your client opens a browser window to authorize against your Rippit workspace, and the agent then acts as you, seeing exactly the data your Rippit account can see.
+Authorize Rippit in your browser. OAuth uses your account's workspace permissions. You never need to paste credentials into chat.
 
-There are no API keys or tokens to configure, and this repository holds no secrets. A Rippit account is required.
+If the server returns `401 Unauthorized` and no browser opens, [sign in or create a Rippit account](https://app.rippit.com/signup), then reconnect `rippit` in your client. In Claude Code, run `/mcp` and choose **Authenticate**. For other clients see [connection help](https://docs.rippit.com/mcp-server/overview).
 
-## Creating a Rippit account
+Start a new session and ask **“Use Rippit to list my data sources.”** Which [tools](https://docs.rippit.com/mcp-server/tools) are available depends on your access and client.
 
-Signing in needs a Rippit account. If you don't have one, or sign-in fails, or `https://mcp.rippit.com/mcp` answers `401 Unauthorized` and no browser window opens, set up an account first:
+## Bundled skills
 
-1. Create an account at [app.rippit.com/signup](https://app.rippit.com/signup).
-2. Reconnect the Rippit MCP server in your AI tool. In Claude Code, run `/mcp` and pick `rippit`. In other tools, restart or reconnect the server.
-3. When the browser window opens, sign in with the account you just created.
-
-If you are an agent setting this up for someone: a `401` before sign-in means they aren't signed in yet. Tell them they need a Rippit account, send them the signup link, and once they say they're done, reconnect the server so they can finish signing in.
-
-## Skills
-
-Ask a question in your own words, or select a workflow below to see how it works. The available data and actions depend on your Rippit access and the tools connected to your client. You can review results in chat without connecting Slack or a scheduler.
+Start with `rippit` for a general question or choose one of the specialist workflows below.
 
 | Skill | What it does |
 | --- | --- |
-| [`rippit-win-loss-analysis`](skills/rippit-win-loss-analysis/SKILL.md) | Compare won and lost deals against buyer quotes, CRM reasons and deal value. |
-| [`rippit-renewal-risk-watch`](skills/rippit-renewal-risk-watch/SKILL.md) | Rank accounts with churn or downgrade signals and show the evidence for each. |
-| [`rippit-competitor-threat-alert`](skills/rippit-competitor-threat-alert/SKILL.md) | Find customers evaluating alternatives and the reasons they give. |
-| [`rippit-churn-risk-bug-watch`](skills/rippit-churn-risk-bug-watch/SKILL.md) | Prioritize reported bugs by affected accounts, blocked work and revenue. |
-| [`rippit-feature-gap-analysis`](skills/rippit-feature-gap-analysis/SKILL.md) | Rank missing capabilities by customer impact and deals at stake. |
-| [`rippit-launch-feedback`](skills/rippit-launch-feedback/SKILL.md) | Track praise, confusion, friction and bugs after a launch. |
-| [`rippit-voice-of-customer-monitor`](skills/rippit-voice-of-customer-monitor/SKILL.md) | Collect verified customer phrases by theme and audience for messaging research. |
-| [`rippit-double-click`](skills/rippit-double-click/SKILL.md) | Drill into progressively smaller subsets of tickets when explicitly requested. |
-| [`rippit-escalation-finder`](skills/rippit-escalation-finder/SKILL.md) | Identify unresolved cases at risk of escalation and draft a Slack digest. |
-| [`rippit-qa-program-revamp`](skills/rippit-qa-program-revamp/SKILL.md) | Build a QA program around contact reasons, avoidable issues and resolution. |
-| [`rippit-chatbot-analysis`](skills/rippit-chatbot-analysis/SKILL.md) | Compare bot-only conversations with handoffs and prioritize gaps in help content. |
-| [`rippit-support-shoutouts`](skills/rippit-support-shoutouts/SKILL.md) | Highlight exceptional service with verified quotes and draft a team shout-out. |
-| [`rippit-aeo-seo-optimization`](skills/rippit-aeo-seo-optimization/SKILL.md) | Plan and draft search content based on real customer questions. |
-| [`rippit-tool-bakeoff`](skills/rippit-tool-bakeoff/SKILL.md) | Compare how Rippit and another tool answer the same question. |
+| [rippit](skills/rippit/SKILL.md) | Discover data, validate coverage, verify evidence and draft recurring pipelines. |
+| [rippit-win-loss-analysis](skills/rippit-win-loss-analysis/SKILL.md) | Compare won and lost deals against buyer quotes, CRM reasons and deal value. |
+| [rippit-renewal-risk-watch](skills/rippit-renewal-risk-watch/SKILL.md) | Track renewal risk, changes in usage and expansion opportunities by account. |
+| [rippit-competitor-threat-alert](skills/rippit-competitor-threat-alert/SKILL.md) | Compare rivals, update sales battlecards and flag customers considering a switch. |
+| [rippit-churn-risk-bug-watch](skills/rippit-churn-risk-bug-watch/SKILL.md) | Prioritize reported bugs by affected accounts, blocked work and revenue. |
+| [rippit-feature-gap-analysis](skills/rippit-feature-gap-analysis/SKILL.md) | Rank missing capabilities by customer impact and deals at stake. |
+| [rippit-launch-feedback](skills/rippit-launch-feedback/SKILL.md) | Track praise, confusion, friction and bugs after a launch. |
+| [rippit-voice-of-customer-monitor](skills/rippit-voice-of-customer-monitor/SKILL.md) | Collect verified customer phrases by theme and audience for messaging research. |
+| [rippit-csv-analysis](skills/rippit-csv-analysis/SKILL.md) | Import a CSV, reconcile rows and analyze structured or free-text data. |
+| [rippit-double-click](skills/rippit-double-click/SKILL.md) | Drill into a progressively narrower subset when explicitly requested. |
+| [rippit-escalation-finder](skills/rippit-escalation-finder/SKILL.md) | Rank unresolved risks and draft a Slack digest. |
+| [rippit-qa-program-revamp](skills/rippit-qa-program-revamp/SKILL.md) | Measure avoidable contacts, resolution quality and customer risk. |
+| [rippit-chatbot-analysis](skills/rippit-chatbot-analysis/SKILL.md) | Compare bot-only and handoff outcomes and prioritize help content. |
+| [rippit-support-shoutouts](skills/rippit-support-shoutouts/SKILL.md) | Verify moments of excellent service and draft recognition posts. |
+| [rippit-aeo-seo-optimization](skills/rippit-aeo-seo-optimization/SKILL.md) | Measure AI mentions and citations and draft content around customer needs. |
+| [rippit-tool-bakeoff](skills/rippit-tool-bakeoff/SKILL.md) | Compare analytics tools on the same question and report limits. |
 
 ## License
 
-MIT. See [LICENSE](LICENSE). The license covers the contents of this repository, not the Rippit service, which is governed by its own [terms of service](https://rippit.com/terms-of-service) and [privacy policy](https://rippit.com/privacy-policy).
+[MIT](LICENSE) covers this repository. The Rippit service has its own [terms of service](https://rippit.com/terms-of-service) and [privacy policy](https://rippit.com/privacy-policy).

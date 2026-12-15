@@ -1,0 +1,10 @@
+{
+  "name": "rippit-plugin-validation",
+  "private": true,
+  "dependencies": {
+    "@anthropic-ai/claude-code": "2.1.330",
+    "@openai/codex": "0.170.0",
+    "ajv": "8.20.0",
+    "yaml": "2.9.1"
+  }
+}

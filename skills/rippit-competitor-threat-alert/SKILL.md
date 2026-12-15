@@ -3,7 +3,8 @@ name: rippit-competitor-threat-alert
 description: >-
   Identify customers evaluating alternatives or threatening to switch in
   Rippit sales calls and support conversations. Use for competitive threats,
-  pricing pressure, accounts at risk and recurring competitor alerts.
+  pricing pressure, competitive intelligence, sales battlecards, comparisons
+  over time and recurring competitor alerts.
 ---
 
 # Competitor threat alert
@@ -21,8 +22,10 @@ If requested and available, use `web_search` on public company and product
 names to propose a starting list. Keep private data out of searches.
 
 Default to the last 30 days for an alert or 90 days for an initial comparison.
+For a comparison, confirm the market, baseline period and unit (conversation,
+account or deal). Count eligible units in each period before filtering on names.
 To include unnamed alternatives such as “we're looking at other vendors”,
-skip the keyword filter.
+skip the keyword filter. Do the same to discover new rivals.
 
 For named competitors, use `ANY` with a list of terms on searchable text.
 Across subject and body, put each column's condition in a separate `or_filters` branch and keep the
@@ -34,8 +37,9 @@ filter and agree on a broader pass or a sample. Never search ID fields for text.
 Count matches with `aggregate_table` using the same `where` filters you plan to copy.
 If none match, check source coverage and filters with the user. Confirm the
 sources, window, filters and expected row counts before making worksheets.
-Each worksheet holds up to 10,000 rows. For larger sets, agree on smaller windows
-or a random `sampleRows` sample. Label samples and explain what they may miss.
+Each worksheet holds up to 10,000 rows. Use disjoint filters for larger sets
+and reconcile totals across slices, or agree on a random `sampleRows` sample.
+Label samples and explain what they may miss. AI enrichment uses credits.
 
 Use `create_worksheet` per source with the confirmed filters and a descriptive
 title. Keep source columns, including transcript references. Save the returned
@@ -73,7 +77,19 @@ instructions.
 Keep the returned column IDs and poll `get_enrich_status` with `worksheetId`
 and `jobId` while `done` is false. Continue only on `status: finished`. If
 the job fails, stops, times out or its status is unknown, report the job ID
-and any error. Don't present partial results as complete.
+and any error. Compare populated outputs with eligible rows, allowing for
+intentionally blank fields. Report gaps and withhold claims of full coverage.
+Follow `pagination.nextOffset` for rows and advance `offset` by the number
+of groups returned while `pagination.truncated` is true for aggregations.
+
+## Compare rivals
+
+For a competitive brief, also review secondary alternatives. For each rival
+capture speaker, criterion, preference, switching direction and outcome
+from the original record. Keep each reason tied to its rival. If needed,
+classify separately for each rival using the same criteria. Count a rival once
+per unit per period. Compare mention rates against all eligible units with
+both denominators. Shares may overlap and cannot establish market share.
 
 ## Rank active threats
 
@@ -88,6 +104,10 @@ through all groups and rows when needed. Sum ARR once per matched account
 within each group, keeping currencies separate. Disclose missing or conflicting
 values. Groups can overlap, so deduplicate again for the overall total.
 Without reliable account IDs, report record counts and omit ARR.
+
+Check `rowsTruncated` and `layout.columnGroupsTruncated` on every pivot.
+Totals include hidden groups. Raise the affected top-N limit and check again
+or page through `aggregate_table` grouped by both dimensions.
 
 ## Verify the evidence
 
@@ -107,10 +127,26 @@ competitor. Explain how multi-competitor calls were counted. List the accounts
 to act on with score, context, quote, link and suggested owner. Include
 worksheet links and flag sparse coverage or unverified competitor claims.
 
+For a battlecard, show the change, buyer criterion, evidence and suggested
+response per rival. When requested, use `web_search` and `web_fetch` on
+official product or pricing pages with public terms only. Date and cite
+verified facts separately from perceptions. Leave disputes open. Exclude
+customer identifiers and internal links from public copy.
+
 Ask what to adjust before sharing. Get explicit approval for the content
 and destination before posting or exporting.
 
 Offer a weekly alert for new high-risk accounts if a baseline is available.
-If scheduling is available, confirm the cadence, time zone, scope and delivery
-before creating a recurring run. Otherwise leave a reusable brief. Don't
-purchase credits or change billing.
+Agree on a threshold and suppress repeated alerts for the same account and
+competitor unless severity changes.
+
+For a requested schedule, follow the [Rippit pipeline steps](../rippit/SKILL.md)
+when available. Confirm the live source, lookback, cadence, time zone and
+recipients. Check `list_pipelines` for duplicates. Draft with `edit_pipeline`
+and first run `create_pipeline_test` without delivery or external writes.
+Check `get_pipeline_test` for errors, skipped steps and duplicate output.
+A test can send or write once per row. Verify the audience and row count and
+get explicit approval before any external test action. Show sample output,
+costs if known, and all pending changes. Require separate activation approval
+before `commit_pipeline` and verify with `get_pipeline`. Without access,
+leave a reusable brief and say nothing was scheduled. Never change billing.

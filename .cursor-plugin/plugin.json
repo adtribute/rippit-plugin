@@ -1,7 +1,7 @@
 {
   "name": "rippit",
-  "version": "0.2.0",
-  "description": "Analyze customer and business data in Rippit across sales, support and product teams. Find why deals close, spot renewal risks, prioritize bugs and feature requests, and trace findings back to calls, tickets and CRM records.",
+  "version": "0.3.0",
+  "description": "Analyze sales calls, support tickets, product feedback and CSVs in Rippit. Explain wins and losses, spot renewal risks, and trace findings to customer evidence. Save worksheets and build pipelines for recurring reports and alerts.",
   "author": {
     "name": "Rippit",
     "email": "help@rippit.com",
@@ -11,16 +11,17 @@
   "repository": "https://github.com/adtribute/rippit-plugin",
   "license": "MIT",
   "keywords": [
-    "data-platform",
-    "ai-analysis",
-    "customer-intelligence",
+    "conversation-analytics",
+    "win-loss-analysis",
     "competitive-intelligence",
     "churn-risk",
-    "voice-of-customer",
-    "win-loss-analysis",
     "product-feedback",
+    "voice-of-customer",
     "customer-support",
-    "support-qa"
+    "support-qa",
+    "csv-analysis",
+    "pipelines",
+    "ai-search"
   ],
   "displayName": "Rippit",
   "logo": "assets/logo.svg",

@@ -10,7 +10,7 @@ description: >-
   if the user only says something like "what support issues are about to blow up on us?"
   or "set up an escalation watch for a specific account". This runs against the Rippit MCP
   toolchain (list_data_sources, describe_table, create_worksheet, enrich_worksheet,
-  get_enrich_status, then aggregate/read), so prefer it over ad-hoc querying for any
+  get_enrich_status, then aggregate_table and read_table), so prefer it over ad-hoc querying for any
   escalation-detection request.
 ---
 
@@ -23,7 +23,7 @@ recurring automation.
 
 The core idea: **the data already knows which tickets are unresolved and noisy; what it
 doesn't know is which ones carry real escalation risk for *this specific company right
-now*.** A web search grounds the run in what's currently combustible for the customer
+now*.** When available, a web search grounds the run in what's currently combustible for the customer
 (recent outages, regulatory heat, public complaints), and a fresh enrichment pass scores
 each conversation against those vectors. Don't trust pre-existing "churn risk" style
 columns to do this — they're inconsistent across customers and weren't built for this
@@ -61,9 +61,11 @@ ask the user: "Which company's support data is this?"
 
 ### Step 2 — Ground the run in the company's current risk surface (web search)
 
-Use `web_search` if available with public company and product names only. If unavailable,
-use the generic categories below and say that recent events haven't been checked.
-Look for events that could explain an increase in escalation risk this month.
+Use `web_search` or an available search tool with public company details only.
+Keep private ticket text and identifiers out of searches. If public research is
+unavailable, disclose that and use the base vectors below. Look for **recent, specific** escalation fuel — not a generic industry
+lecture. Aim 4–8 searches at things that would make a support ticket more likely to
+escalate *this month*:
 
 - recent outages, incidents, or degraded-service reports
 - regulatory actions, investigations, lawsuits, or compliance scrutiny
@@ -78,9 +80,10 @@ the search turns up little, say so and fall back to generic high-severity vector
 threat, public/social threat, executive escalation, regulatory) rather than inventing
 company-specific drama.
 
-### Step 3 — Choose filters and transcript IDs
+### Step 3 — Read the schema and choose two raw columns
 
-Call `describe_table` to find the following fields.
+Call `describe_table`. From the raw table you only need **two** columns (everything else
+about escalation gets enriched fresh):
 
 1. **A signal-strength / interest column**, if one exists — something that flags whether a
    conversation is substantive vs. noise (e.g. an "Interest Level" column with values like
@@ -104,15 +107,19 @@ Also note the **recency column** (a last-activity / last-seen / updated datetime
 - **recency within the last 7 days** on the last-activity column.
 - **(optional)** signal-strength not in the ignore/low bucket, if that column exists.
 
-State the filter in plain language, get a yes, then `create_worksheet` on that slice. Title
-it like `Escalation Radar — <Company> — <date>`. Omit `columnIds` to retain transcript references.
-Count matching rows with `aggregate_table` before copying. Above 10,000 rows,
-agree on a narrower window or a `sampleRows` sample and label the coverage.
-Wait for the worksheet count to match the expected copy before enriching.
+State the filter in plain language and get confirmation. Count the eligible
+conversations with `aggregate_table`. Follow the [Rippit worksheet checks](../rippit/SKILL.md)
+when available. A copy holds at most 10,000 rows. Split larger populations into
+disjoint slices, keeping the risk rubric identical. If the scope is expensive,
+offer to tighten it before running. Avoid sampling a watch for rare risks.
 
-### Step 5 — Enrich: escalation vectors + a composite score (ONE call)
+Use `create_worksheet` for each slice. Title it `Escalation Radar — <Company> — <date>`.
+Omit `columnIds` to retain transcript references. Compare the loaded row count
+with the source count and wait for the full copy before enriching.
 
-Cost scales with rows, not columns, so batch **all** of these into a single
+### Step 5 — Enrich: escalation vectors + a composite score (one call per slice)
+
+Batch these judgments into a single
 `enrich_worksheet` call. Each row's judgment is made against the full conversation
 transcript. Create:
 
@@ -153,18 +160,21 @@ transcript. Create:
    is only an outbound company notice). Used directly in the Slack post, so a wrong
    attribution here is highly visible.
 
-Poll `get_enrich_status` with both `worksheetId` and `jobId` while `done` is false.
-Only proceed on `status: finished`. On failure or unknown status, report the job ID and
-any error. Use the returned column IDs for queries.
+Poll `get_enrich_status` with `worksheetId` and `jobId` and require `status: finished`. Report
+any job errors or unknown outcomes. Check filled counts for all slices before
+ranking. Do not send a digest or give an all-clear on incomplete coverage.
+Use the returned column IDs in queries.
 
 ### Step 6 — Rank and pull the top examples
 
 `aggregate_table` / `read_table` over the worksheet, ordered by escalation score descending,
-excluding `none` via `NOT IN` on the vector array. Take up to ten qualifying rows.
-Pull the ID, vectors, score, rationale, quote, contact reason, status and recency.
-Use `read_conversations` with up to 10 `shortIds` (ticket_sid) or `externalIds`
-(external_id) to check exact wording and speaker. Keep only verified customer quotes.
-Use the returned conversation link when available and otherwise cite the ticket ID.
+excluding rows containing only `none`. Merge the top candidates from every slice,
+deduplicate by ticket ID and take up to **10** overall. For
+those rows, pull the id, vector(s), score, rationale, money-quote, contact reason, status,
+and recency. Then `read_conversations` on the finalist ids (≤10 per call) to (a) verify each
+money-quote is the customer's verbatim words and correctly attributed, and (b) capture each
+ticket's **conversation link** (returned `link` when present) for the post.
+Otherwise cite the ticket ID. Drop any examples you cannot verify.
 
 Sanity-check the ranking by eye: if the top item is obviously mis-scored — e.g. it's just the
 company's own compliance email with no customer reaction — drop it or note it rather than
@@ -173,7 +183,9 @@ laundering it into the post.
 ### Step 7 — Format the Slack post, show it in chat, then test in DM (CHECKPOINT 2)
 
 Compose a Slack-ready post and **show it in the chat first** — do not post anything yet.
-Include a short headline, ranked cases, one verified quote per case and links where available.
+Follow the format used in `rippit-support-shoutouts` (numbered items, one blockquote
+quote per item, a per-item link, a warm one-line header and closer), inverted for risk rather
+than praise. Format (Slack mrkdwn, tuned for skimming on mobile):
 
 ```
 :rotating_light: *Escalation Radar — <Company>* — <N> conversations brewing toward escalation
@@ -193,34 +205,45 @@ _<short closing line>. Generated with Rippit._
 
 Notes on format:
 - Highest score first; lead with the single most urgent item implicitly via ordering.
-- Link each item when Step 6 returned a real link. Never invent a link.
-- A worksheet link is optional; offer it but don't force it (users often want a clean
-  conversation-only post). If included, put a single scoped-worksheet link at the very end.
-  To make one, `create_worksheet` from the enriched worksheet filtered to just the featured
-  ticket ids, and link its `url`.
+- Use only links returned in Step 6. If missing, show the verified ID.
+- When requested, link the relevant returned worksheet URLs. Explain that
+  anyone opening them needs access and may see more than the featured tickets.
 - Use a small, consistent set of vector emoji (e.g. :balance_scale: legal, :ice_cube: frozen
   funds, :arrow_up: exec, :rotating_light: fraud/severe) so the post is scannable.
 
-Then ask the user, in chat: any refinements (threshold, count, drop a vector, reword)? And —
-following the shoutout skill's guardrail — **offer to send the draft to the user's own Slack
-DM first** so they can see exactly how it renders before anyone else does.
-Send only after they approve the DM and you can verify the recipient.
-For a shared post, confirm the exact destination, message and mentions with the user
-before sending. If Slack isn't connected, leave the draft in chat.
+Offer edits or a preview in the user's own Slack DM. Only send that preview
+after explicit approval and verification of the recipient. Use the connected
+client's messaging tools when available. Otherwise keep a copyable draft in chat.
 
-### Step 8 — Offer the recurring automation
+Before a shared send, show the final draft, destination, audience and any names
+or mentions. Minimize customer details. Ask for explicit approval to send to
+that channel and return the actual message link if available.
 
-Offer to repeat the analysis with the same status filter, threshold and example count.
-If scheduling is available, confirm the cadence, time zone and destination before
-creating anything. Default to a draft for review. Do not send automatically without
-explicit authorization for recurring delivery. Otherwise provide instructions for a rerun.
+### Step 8 — Offer a recurring Rippit pipeline
 
----
+For a recurring watch follow the [pipeline steps](../rippit/SKILL.md) if available.
+Use a live source and reevaluate unresolved status, recent activity and risk
+vectors on each run. Group by ticket and suppress repeats unless risk rises.
+Roll the highest-risk cases into one digest per approved interval. Confirm the
+threshold, count, channel, timezone and policy for empty or incomplete runs.
+When the scan is incomplete, flag the data gap and avoid a misleading all-clear.
+
+Follow the [pipeline steps](../rippit/SKILL.md) when available. Check
+`list_pipeline_tools` for delivery access. Draft the analysis with `edit_pipeline`
+without sends or external writes. Use `create_pipeline_test` on a small sample
+and check `get_pipeline_test` for errors and skipped steps. A test can send
+once per row. Confirm the recipient and row count and require explicit
+approval before any external test action. Show test spend or
+`get_pipeline_cost_estimate` when available, destinations and schedule. Require
+separate explicit activation approval before `commit_pipeline`. Without pipeline
+access, return the proposed configuration and state that no watch is running.
 
 ## Output discipline
 
-- Lead with the most urgent finding, give its scope and back it with a verified quote.
+- Start with the most urgent case and why it needs attention. State the
+  time window, eligible and scored counts and any gaps. Link verified evidence.
 - Never fabricate a quote, a score, or a web-search finding. If a step turns up little,
   say so plainly — a forced "everything's on fire" digest destroys trust the first time a
   reader clicks through and finds a routine ticket.
-- Keep drafts in chat until the user approves delivery.
+- Enrichment can consume credits. Posting and activating a recurring pipeline
+  each require explicit user approval.

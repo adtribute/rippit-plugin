@@ -56,11 +56,11 @@ Ground the conversation in what actually exists so your questions are concrete.
 
 1. List the available source-of-truth data tables / conversation sources (e.g. a
    Rippit-style `list_data_sources`, a data-warehouse connector, an uploaded
-   export). Inspect the schema of the most relevant ticket/conversation table to
+   export). Inspect the relevant ticket table with `describe_table` in Rippit to
    see what's already captured (status, timestamps, channel, subject, agent) vs.
    what must be derived from transcripts.
-2. Take stock of **other connectors available in this session** — search
-   the connector registry and note anything that could supply business context:
+2. Take stock of **other connectors available in this session**. Discover tools
+   that could supply business context.
    CRM/Salesforce/HubSpot (account value, ARR, tier), help center (docs to
    reconcile against), Slack/email (escalations), product analytics. You will use
    these later to enrich and to size at-risk tickets.
@@ -72,7 +72,8 @@ range), and which connectors could add business context.
 
 ### Step 2 — Elicit goals and focus areas (REQUIRED, use a structured question)
 
-Ask both questions in chat or through a structured question tool if available.
+Do not design the program from assumptions. Use structured questions if available, otherwise
+ask in chat. Include both questions below.
 
 1. **What do they want to measure in the new program?** Offer the common goals as
    selectable options (they can pick several), and make clear these drive which
@@ -132,28 +133,28 @@ Show the user the proposed schema and get a quick thumbs-up before running.
 
 ### Step 4 — Validate on a small sample first
 
-Use `describe_table` to check column IDs. Create a pilot with `create_worksheet`
-and `sampleRows` for 50–75 tickets, or all available tickets if fewer. Wait for
-the expected row count before calling `enrich_worksheet` with all agreed columns.
-Apply these checks to both the pilot and the full run.
-Poll `get_enrich_status` with both `worksheetId` and `jobId` while `done` is false.
-Only proceed on `status: finished`. On failure or unknown status, report the job ID and
-any error. Use the returned column IDs for queries.
-Read back the distributions and sanity-check that the labels are clean and useful.
-If a measure is producing mush, fix its instructions or enum and re-run just that
-column before scaling.
+Use the [Rippit worksheet checks](../rippit/SKILL.md) if available. Draw a
+representative random sample of 50–75 tickets with `sampleRows`. Inspect
+examples to propose open-ended labels. Merge synonyms, then supply explicit
+`enum` values including an unknown option. Wait for the expected row count
+before calling `enrich_worksheet`. Batch related measures together.
 
-Share the pilot results and any limitations. Confirm the source and window for
-the full run.
+For the pilot and full run, poll `get_enrich_status` with `worksheetId`
+and `jobId`. Require `status: finished` and check filled counts before using the
+output. If a job fails, stops, times out or has unknown status, report the gap
+and withhold the affected conclusions. Inspect distributions and verify examples
+against `read_conversations`. Refine ambiguous categories in the pilot.
+
+Show pilot results and limitations. Confirm the source and window for the full run.
 
 ### Step 5 — Run at scale
 
-Count matching rows with `aggregate_table` before copying. Above 10,000 rows,
-agree on a narrower window or a `sampleRows` sample and label the coverage.
-Wait for the worksheet count to match the expected copy before enriching.
-For full coverage, split larger populations into non-overlapping windows.
-Compute distributions with `aggregate_table` and verify examples from `read_table`
-against `read_conversations` before quoting them.
+Count eligible rows with `aggregate_table`. Each `create_worksheet` copy
+holds at most 10,000 rows. Partition larger runs by non-overlapping filters,
+reconcile counts to the original population and reuse the pilot's labels.
+Run the validated `enrich_worksheet` batch and status checks on each slice.
+If sampling is agreed instead, label estimates and show the sample size.
+Aggregate counts across slices before calculating percentages.
 
 ### Step 6 — Connect business context (esp. for at-risk sizing)
 
@@ -162,7 +163,9 @@ whatever is reachable — this is where the connector discovery from Step 1 pays
 
 - If a CRM/warehouse carries account value/ARR/tier keyed by account or domain,
   extract each ticket's account (from metadata if present, else from the
-  transcript) and verify the match. Count each matched account's ARR once across tickets.
+  transcript) and join to it.
+- Deduplicate by account before summing ARR. Distinguish exposure from
+  predicted loss. Exclude uncertain matches and report their count.
 - Be honest about coverage. Report matched exposure as a **floor**, name what
   couldn't be matched, and recommend the connection that would close the gap
   (e.g. connect the CRM directly, or map a company ID).
@@ -172,28 +175,27 @@ If no business-context source exists, still deliver the at-risk *queue* (account
 
 ### Step 7 — Deliver the report
 
-Lead with the finding and its denominator. Include the distributions, verified
-examples and links to the worksheets. Close with two to four actions and an
-owner for each.
+Lead with the finding that most affects the chosen decision. Show eligible
+and scored counts, time window, missing data, rates and sample limits. Include
+verified examples, exact worksheet links and 2–4 actions with owners. Keep the
+report in chat until the user approves the content, audience and destination.
 
-### Step 8 — Offer to make it recurring and self-building
+### Step 8 — Offer a recurring Rippit pipeline
 
-This is not a one-off. After delivering, **offer to schedule it** as a recurring
-task and let the user choose the cadence (daily, weekly, monthly — their call).
-If scheduling is unavailable, provide a repeatable brief. Confirm the schedule
-and delivery destination before enabling a recurring run.
+Suggest a cadence suited to ticket volume. If requested, follow the
+[pipeline steps](../rippit/SKILL.md) when available. Score new tickets on the
+live source with the validated rubric. Compare like periods and track taxonomy
+versions so changing labels cannot masquerade as a trend. Roll up one digest
+per period and route urgent accounts separately if agreed.
 
-- Compare each run with the previous period when past results are available so
-  trends emerge (is avoidable volume shrinking after a doc fix? is a new contact
-  driver rising? which product area is heating up?).
-- The recurring readout can highlight **deltas vs. the previous period** and flag
-  new at-risk accounts the day they appear, not at quarter-end.
-- Over time the L2/product-area clusters stabilize into a taxonomy the whole org
-  shares.
-
-Make the offer concrete: propose a cadence based on their volume (high volume →
-weekly; lower → monthly), state what each run will produce, and set it up if they
-say yes.
+Use `edit_pipeline` to draft without any sends or external writes. Run a small
+`create_pipeline_test` and check `get_pipeline_test` for errors and skipped
+steps. Tests can send or write once per row. Verify the destination and row
+count and get explicit approval before any external test action. Present
+`get_pipeline_cost_estimate` where available or observed test spend, recipients,
+cadence and timezone. Require explicit activation approval before `commit_pipeline`.
+If pipeline tools are unavailable, provide a repeatable plan and say what remains
+unscheduled.
 
 ## Principles
 

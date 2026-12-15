@@ -3,7 +3,7 @@ name: rippit-renewal-risk-watch
 description: >-
   Identify accounts showing churn or downgrade signals in Rippit support
   tickets and calls. Use for renewal reviews, customer success watchlists,
-  QBR preparation and recurring digests of at-risk accounts.
+  account monitoring, usage changes, expansion signals and recurring digests.
 ---
 
 # Renewal risk watch
@@ -25,13 +25,20 @@ the next six months of renewals. Page through the filtered CRM rows with
 conversation source. If IDs don't match, resolve the scope with the user
 before continuing. Without account IDs, offer a conversation-level review.
 
+For a broader account review, include usage and compare equal periods with
+the same coverage. Check `get_source_data_status` if available, passing the
+table's `table_id` as `state_id`. Flag stale syncs before interpreting declines.
+Resolve subsidiaries and shared domains by ID. Keep one current owner, renewal
+date and value per account. For a usage-only question use existing metrics.
+
 ## Build the worksheet
 
 Count matches with `aggregate_table` using the same `where` filters you plan to copy.
 If none match, check source coverage and filters with the user. Confirm the
 sources, window, filters and expected row counts before making worksheets.
-Each worksheet holds up to 10,000 rows. For larger sets, agree on smaller windows
-or a random `sampleRows` sample. Label samples and explain what they may miss.
+Each worksheet holds up to 10,000 rows. Use disjoint filters for larger sets
+and reconcile totals across slices, or agree on a random `sampleRows` sample.
+Label samples and explain what they may miss. AI enrichment uses credits.
 
 Use `create_worksheet` per source with the confirmed filters and a descriptive
 title. Keep source columns, including transcript references. Save the returned
@@ -58,13 +65,18 @@ instructions.
 - **Rationale** (string) — the statement driving the score in one sentence.
 - **Customer quote** (string) — up to 25 consecutive words from the customer.
   Leave blank for scores below 5 or absent evidence.
+- **Expansion signal** (string) — a stated plan to add seats, teams, products
+  or usage. Leave blank for hypothetical interest or missing evidence.
 - **Next owner** (enum) — customer success, product or engineering, commercial,
   or unclear.
 
 Keep the returned column IDs and poll `get_enrich_status` with `worksheetId`
 and `jobId` while `done` is false. Continue only on `status: finished`. If
 the job fails, stops, times out or its status is unknown, report the job ID
-and any error. Don't present partial results as complete.
+and any error. Compare populated outputs with eligible rows, allowing for
+intentionally blank fields. Report gaps and withhold claims of full coverage.
+Follow `pagination.nextOffset` for rows and advance `offset` by the number
+of groups returned while `pagination.truncated` is true for aggregations.
 
 ## Rank accounts
 
@@ -97,11 +109,25 @@ Lead with distinct at-risk accounts and their known ARR. Give the top three
 signals, ranked accounts, renewal dates, scores, high-risk counts, reasons,
 verified quotes, next owners and worksheet links. Flag missing dates and ARR.
 The score reflects conversation evidence. Silent accounts may also churn.
+Separate exposed value from predicted losses. For account monitoring, include
+usage change, explicit expansion evidence, date, source and a next action
+per account. Distinguish new and resolved issues from persistent blockers.
 
 Ask what to adjust before sharing. Leave CSMs untagged unless requested.
 Get explicit approval for the content and destination before posting or exporting.
 
 Offer a weekly digest of new or worsening risks if prior results are available.
-If scheduling is available, confirm the cadence, time zone, scope and delivery
-before creating a recurring run. Otherwise leave a reusable brief. Don't
-purchase credits or change billing.
+Group by account ID. Suppress repeated events unless severity changes. Flag
+stale sources and route only to verified owners. Hold unmatched accounts for
+review. Never infer an all-clear from incomplete coverage.
+
+For a requested schedule, follow the [Rippit pipeline steps](../rippit/SKILL.md)
+when available. Confirm the live source, lookback, cadence, time zone and
+recipients. Check `list_pipelines` for duplicates. Draft with `edit_pipeline`
+and first run `create_pipeline_test` without delivery or external writes.
+Check `get_pipeline_test` for errors, skipped steps and duplicate output.
+A test can send or write once per row. Verify the audience and row count and
+get explicit approval before any external test action. Show sample output,
+costs if known, and all pending changes. Require separate activation approval
+before `commit_pipeline` and verify with `get_pipeline`. Without access,
+leave a reusable brief and say nothing was scheduled. Never change billing.

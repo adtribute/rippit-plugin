@@ -24,25 +24,21 @@ things below before doing analysis.
 
 ## Analysis engine
 
-Use the Rippit MCP tools as the analysis engine: `list_data_sources`, `describe_table`,
-`describe_column`, `read_table`, `aggregate_table`, `pivot_table`, `create_worksheet`,
-`enrich_worksheet`, `get_enrich_status`, and `read_conversations`. The
-worksheet-enrich path is the core: it reads each full conversation transcript and adds the
-per-row judgments this analysis needs (topic, resolution, satisfaction, escalation driver).
-
-Cost of enrichment scales with **rows, not columns** — every column in one `enrich_worksheet`
-call is filled in a single LLM pass per row. So batch all needed columns into ONE call.
+Use the [Rippit worksheet checks](../rippit/SKILL.md) when available. Discover
+sources with `list_data_sources` and inspect `describe_table` and `describe_column`.
+Use `list_worksheets` for saved analyses. Verify examples with `read_conversations`
+before quoting anyone. Use the host's question interface or ask in chat.
 
 ---
 
 ## MANDATORY: confirm these three things first
 
-Ask in chat or use a question tool if available. These are the
+Do not skip. Ask one concise set of questions. These are the
 only parts that vary by customer, and getting them wrong invalidates the whole analysis.
 
 ### 1. The data source
 - Call `list_data_sources` and look for the table of support conversations/tickets. There
-  are often several (per-helpdesk tables, prior worksheets, raw tables). **Do not guess.**
+  are often several (per-helpdesk tables and raw tables). **Do not guess.**
 - Present the candidate table(s) and ask the user to confirm which one holds the chatbot
   conversations to analyze. If multiple channels exist, confirm whether to filter to one
   source (e.g. only `intercom`) or analyze all.
@@ -70,8 +66,9 @@ Report the two population sizes back to the user and confirm they look right.
 - If **no**: skip reconciliation and deliver the gap list + KB build kit only. Offer that
   they can connect the help center later to get the coverage comparison.
 
-Also confirm a **time window** and whether to sample. Suggest the last 30–90 days.
-Above 10,000 matches, use smaller windows or a `sampleRows` sample and report coverage.
+Also confirm a **time window** and whether to sample (use judgment; last 30–90 days is
+typical). Prefer the full population if it's under ~3–5k conversations; otherwise sample
+representatively with `sampleRows`.
 
 ---
 
@@ -83,16 +80,21 @@ conversations in the chosen window so you can size the enrichment.
 
 ### Step B — Build the worksheet
 `create_worksheet` over the conversations in scope, filtered to the bot-touched population
-(both bot-only and handoff), for the confirmed window. Keep all source columns so nothing
-blocks later enrichment. The distinguishing tag/field stays on the worksheet so you can
-split the two groups in aggregation later. Wait for the worksheet count to match the
-expected population or sample size before enriching. Repeat this check for child worksheets.
+(both bot-only and handoff), for the confirmed window. Keep source columns, including the bot/handoff signal and transcript ID.
+A worksheet holds at most 10,000 rows. If full coverage exceeds that, partition by
+disjoint windows. Compare worksheet counts with the target for each slice or sample
+and wait for loading before enrichment. Report actual coverage and sample method.
 
-### Step C — Enrich (one call, all columns)
+Use a representative pilot of transcripts from both groups to discover contact reasons.
+Merge synonyms and define explicit `enum` values plus `unknown`. Freeze this list
+for every slice so the two groups can be compared.
+
+### Step C — Enrich each worksheet in one call
 Add these columns with `enrich_worksheet` (adapt names/labels to the customer's product,
 but keep the intent). Each judgment is made against the **full transcript**.
 
-- **contact_reason** — use a short, normalized string for the customer's main issue.
+- **contact_reason** — `enum` with the agreed pilot labels: the customer's primary reason for
+  contacting support, as a concise topic.
 - **issue_resolved** — enum: `resolved` / `partially_resolved` / `not_resolved` / `unknown`.
   Was the underlying issue actually resolved by the end of the thread?
 - **customer_satisfied** — enum: `satisfied` / `neutral` / `dissatisfied` / `unknown`,
@@ -105,16 +107,20 @@ but keep the intent). Each judgment is made against the **full transcript**.
   bot couldn't resolve it. (`knowledge_gap` = the answer existed and a human simply knew it;
   this is the prime documentation opportunity.)
 
-For both this job and Step E, poll `get_enrich_status` with both `worksheetId` and
-`jobId` while `done` is false.
-Only proceed on `status: finished`. On failure or unknown status, report the job ID and
-any error. Use the returned column IDs for queries.
+For both enrichment stages, poll `get_enrich_status` with `worksheetId` and `jobId`.
+Require `status: finished` and check populated counts against the intended rows.
+If the job fails, stops, times out or has unknown status, report the error or gap
+and withhold conclusions based on incomplete output.
 
 ### Step D — Compare bot vs human
-Compare the two groups using the confirmed filters and show the denominator for each.
+Describe these as outcomes of two different cohorts. Handoffs include the bot's
+work and may have harder cases. Avoid attributing a difference to human skill
+alone. Quantify the following gaps.
 - Resolution, satisfaction, and handling quality for **bot-only** vs **handoff**
   (filter each group by the confirmed distinguishing rule). Use `aggregate_table` /
-  `pivot_table`.
+  `pivot_table`. Check `rowsTruncated` and `layout.columnGroupsTruncated` on every pivot.
+  Totals include hidden groups. Raise the affected top-N limit and check again
+  or page through `aggregate_table` grouped by both dimensions.
 - Same cuts **by contact_reason** to find topics where the bot fails but humans resolve/
   satisfy well.
 - **Escalation drivers** overall and by topic, with human resolution + satisfaction per
@@ -126,18 +132,21 @@ its **satisfaction** trails badly because many bot chats end with **no closure s
 (add "did that solve it?" confirmations), not only a knowledge fix.
 
 ### Step E — Drill the knowledge gaps into doc topics
-Create a **child worksheet** filtered to `escalation_driver = knowledge_gap` and enrich it
-(one call) with:
-- **kb_topic** — use a short, normalized string for the specific article topic.
+For each parent, create a **child worksheet** filtered to `escalation_driver = knowledge_gap`.
+Check the matching count and wait for the copy. If there are no matching tickets,
+say so and skip article generation. Inspect a sample across matching children to
+define a shared list of article topics, then enrich each child once.
+- **kb_topic** — `enum` with explicit topic values and `unknown`: the specific, article-sized documentation topic.
 - **question_asked** — string: the customer's question, phrased as an FAQ question.
 - **resolution_answer** — string: the substance of the answer that resolved it (steps,
   settings, rules, limits) — raw material for an article; `NO CLEAR ANSWER` if none.
-- **answerable_by_docs** — enum: `yes` / `partial` / `no` (could a good article have
+- **answerable_by_docs** — enum: `yes` / `partial` / `no` / `unknown` (could a good article have
   resolved it without a staff-only backend action?).
 
-Consolidate equivalent labels before ranking. Aggregate `kb_topic` by `answerable_by_docs`
-to rank article opportunities. Use `read_table` for the top examples. Verify answers with
-`read_conversations` (up to 10 `shortIds` or `externalIds` at a time). Assemble a
+Aggregate `kb_topic` (with `answerable_by_docs`) to rank the article opportunities. Read
+back the Q/A per top topic in manageable pages. Verify answers against the
+original conversation and current policy or documentation. Flag unsupported
+answers for review and omit them from proposed instructions. Assemble a
 **KB Build Kit**: topics ranked into tiers by volume, each with its real Q→A pairs. Also
 surface the **cross-cutting question shapes** that recur across topics (e.g. "how long until
 X updates?" → one canonical latency reference; "why can't I see X?" → one permissions guide;
@@ -145,10 +154,9 @@ X updates?" → one canonical latency reference; "why can't I see X?" → one pe
 
 ### Step F — Reconcile against the help center (only if connected)
 Pull the **entire** article library (paginate — help centers often exceed one page; check
-`total_pages`/`total_count`). List responses can be very large; when a tool result spills to
-a file, inspect it in batches. If coverage is incomplete, mark unverified gaps **Unknown**.
-Otherwise mark **Covered / Partial / Missing** for published content and name the
-matching articles. Then flag
+`total_pages`/`total_count`). List responses can be very large; work in batches and record any inaccessible pages. Mark coverage as unknown
+when a partial search cannot establish absence. For each gap topic mark
+**Covered / Partial / Missing** (published only), naming the matching article(s). Then flag
 the failure modes that make a bot miss content that exists:
 - **Published-but-empty articles** (title, no body) — a bot "finds" them and returns nothing.
 - **Draft-only content** — the answer is written but not live/retrievable.
@@ -160,12 +168,13 @@ The key reframe this step enables: distinguish "content doesn't exist" (write it
 investigate the bot's KB indexing). Don't recommend writing articles that already exist.
 
 ### Step G — Deliver
-Lead with the findings, show the bot-only and handoff rates side by side and rank actions
-by the volume of unresolved questions. Produce the **KB Build Kit** as a document
-(e.g. .docx) containing the ranked topics and their Q→A pairs. If reconciliation ran,
+Lead with the largest gap, cohort sizes, rates including unknowns and any limits.
+Show a table by topic with verified examples and prioritized actions. Produce the
+**KB Build Kit** as a document or inline Markdown containing the ranked topics and their Q→A pairs. If reconciliation ran,
 include the coverage table and an action list ordered cheapest-first (fill empty stubs →
 add synonyms → publish drafts → augment sub-questions → write net-new → audit bot retrieval).
-Link the worksheet(s) so the user can open the underlying data.
+Link the worksheet(s) so the user can open the underlying data. Keep the draft
+in chat until the user approves the destination, audience and content.
 
 ---
 
@@ -177,5 +186,5 @@ Link the worksheet(s) so the user can open the underlying data.
   to check back later.
 - **Never hand-compute** report numbers — take each figure from an aggregate/pivot call.
 - **Always include a catch-all** (`unknown`/`not enough info`) in enum enrichments.
-- **Paginate the full article library** and disclose any incomplete comparison.
+- **Paginate the full article library** and disclose gaps in what you could access.
 - Sanity-check that enriched group sizes match the tag/field counts before trusting cuts.

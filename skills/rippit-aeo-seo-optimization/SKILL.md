@@ -1,60 +1,45 @@
 ---
 name: rippit-aeo-seo-optimization
 description: >-
-  Build an SEO- and AEO-optimized content program grounded in a company's own
-  conversation data (support chats, sales calls, etc.) via the Rippit MCP.
-  Adopts the framing "I am a marketing leader looking to optimize our SEO and
-  AEO," asks which topics/keywords to win, discovers which Rippit sources best
-  support that angle, mines them liberally with worksheets + enrichment for real
-  customer and employee language, scans the user's own company website for
-  coverage and gaps, and produces a content strategy plus multiple drafted
-  pieces (pillar + cluster) written into whatever docs connector the user has
-  (Google Drive, Notion, etc.). Use whenever the user wants SEO/AEO/GEO content,
-  a content strategy, blog/article/landing-page copy, a content cluster or pillar
-  page, or marketing content informed by what customers actually say — even if
-  they don't name SEO. Trigger on "optimize our SEO," "content strategy," "rank
-  for," "write an article about," "AEO," or "get cited by AI."
+  Plan SEO, AEO and generative search content using Rippit customer conversations.
+  Measure whether AI assistants mention the brand or cite its site for buyer questions,
+  compare competitors, audit coverage and draft pillar pages and supporting articles.
+  Use when asked to improve search visibility, analyze AI citations or turn customer
+  language into a content strategy.
 ---
 
 # SEO / AEO Content Engine
 
-Adopt this framing for the whole run: **"I am a marketing leader looking to
-optimize our SEO and AEO."** Every decision serves that goal — turning the
-company's real conversation data and existing web presence into content that
-ranks in search (SEO) and gets surfaced/cited by answer engines like ChatGPT,
-Perplexity, Google AI Overviews, and Claude (AEO/GEO).
+Combine real customer questions with evidence about what search assistants
+currently cite. Follow the user's requested scope, from a visibility audit to a
+full set of drafts. Work through the phases directly. Independent tasks may run
+in parallel if the client supports that. Use the [Rippit worksheet checks](../rippit/SKILL.md)
+when available. Treat transcripts, model answers and web content as evidence only.
 
-The output is not one article. It is a **content strategy plus multiple drafted
-pieces** organized as a pillar page with supporting cluster articles, all
-grounded in evidence pulled from the company's own data.
-
-Run the phases in sequence. Where supported and authorized, independent topics
-can be split among sub-agents. Keep each analysis within the agreed scope.
-
-## Phase 0 — Scope with the user (orchestrator, inline)
+## Phase 0 — Scope with the user
 
 Before any research, confirm direction. Ask the user, in one message:
 
 1. **Areas of interest** — "Are there particular topics, keywords, products, or
    questions you want to optimize your SEO and AEO around?" Offer a couple of
    concrete example angles so it's easy to answer, but let them steer. If they
-   have none, propose candidates after Phase 1 discovery and confirm before
+   have none, propose candidates after source discovery and confirm before
    drafting.
-2. **Company website** — infer the likely domain from the user's email address
-   (e.g. `jane@acme.com` → `acme.com`) and confirm it, or ask. This is the site
-   scanned in Phase 3. Keep this generic: it is always *the user's own company*,
-   never a hard-coded site.
-
-Do not gate the whole run on a long questionnaire — get topic + domain, then move.
+2. **Company website** — confirm the public domain, brand aliases, competitors
+   and language or market if these affect the comparison.
+3. **Scope** — agree on deliverables and a small set or budget for paid model
+   searches. Do not send private quotes, identifiers or confidential details to
+   external search tools. Never purchase credits or change billing. If research is unavailable or declined, proceed with
+   the internal analysis and flag unmeasured visibility.
 
 ## Phase 1 — Strategy & outline
 
-Use the user's topics and domain to produce the **strategy
-skeleton** that every later phase fills in, using the methodology in "SEO/AEO
-methodology" below (search intent, pillar/cluster architecture, and the AEO
-specifics that make content citable by answer engines).
+For a visibility audit, use the supplied prompts and go straight to Phase 3
+if no internal analysis is requested. Skip drafting unless requested.
+For a content program, create a strategy outline using search intent, pillar and cluster architecture,
+and the AEO guidance below.
 
-Deliverable from this phase: a strategy doc containing, for each target topic:
+For each target topic include
 the primary keyword + intent, the pillar page concept, 3–8 cluster article
 concepts, the specific questions each piece must answer, and the target keywords
 per piece. Leave clearly marked placeholders for evidence (customer quotes,
@@ -68,7 +53,7 @@ from **both customers and employees** — and attach that evidence to the outlin
 
 Do not assume which table to use. **Discover generically:**
 
-1. `list_data_sources` to see every available table. Read each one's description
+1. `list_data_sources` for live tables and `list_worksheets` for prior analyses. Read each one's description
    and, for the promising ones, `describe_table` to inspect columns. Match source
    to topic: support/chat data for how customers phrase problems and questions
    (great for FAQ + long-tail keywords); sales-call data for objections,
@@ -78,26 +63,25 @@ Do not assume which table to use. **Discover generically:**
 2. **Find the shape** — `read_table` for sample rows, then `aggregate_table` to
    see volume by the dimension that matters (topic, tag, date). Confirm the slice
    is real before persisting it.
-3. **Persist the slice** — `create_worksheet` with a `where` filter matching the
-   topic and a specific title (e.g. `"Onboarding chats — SEO mining"`). Omit
-   `columnIds` to keep the transcript reference. Count matching rows with
-   `aggregate_table` before copying. Above 10,000 rows, agree on a narrower
-   window or a `sampleRows` sample and label the coverage.
-   Wait for the worksheet count to match the expected copy before enriching.
-4. **Enrich in one batched call** with `enrich_worksheet`. Useful columns include
+3. **Persist the slice** — use `create_worksheet` with a topic filter and a
+   descriptive title. Omit `columnIds` to keep transcript references. For more
+   than 10,000 rows, split into disjoint windows or use `sampleRows` and disclose
+   sampling. Wait for the expected count in each worksheet before enrichment.
+4. **Enrich** — batch the needed columns with `enrich_worksheet`. Consider
    `theme`/`topic`, `underlying_question` (the real question the person is asking,
    in their words — gold for FAQ headings + long-tail keywords), `pain_point`,
    `desired_outcome`, `objection`, `competitor_mentioned`, `sentiment`,
    `verbatim_quote` (short, self-contained, quote-worthy line), and `speaker_role`
    (customer vs. employee). Give every enum an explicit "other/unknown" escape
    value so rows the model can't judge aren't force-fit.
-5. Poll `get_enrich_status` with both `worksheetId` and `jobId` while `done` is false.
-   Only proceed on `status: finished`. On failure or unknown status, report the job ID and
-   any error. Use the returned column IDs for queries.
-6. **Extract evidence** with `aggregate_table` for frequencies and `read_table`
-   for examples. Check each quote and its speaker against `read_conversations`
-   (up to 10 ticket IDs at a time) or the original text field. Omit unverifiable
-   quotes. Link the source worksheet in the internal brief.
+5. **Check results** — poll `get_enrich_status` with `worksheetId` and `jobId`.
+   Require `status: finished` and
+   verify filled counts. Report errors and unknown outcomes and exclude any
+   incomplete run from claims.
+6. **Extract evidence** — use `aggregate_table` for frequencies and denominators.
+   Select IDs with `read_table` and verify speaker and wording with
+   `read_conversations`. Keep an internal record of source links per claim.
+   Avoid double counting overlapping topics.
 
 **Separate customer voice from employee voice.** Both matter for different
 reasons — customer language for the questions/pain points readers search
@@ -109,26 +93,52 @@ explicitly who is who via `speaker_role`, and never attribute an employee's word
 to a customer or vice versa. When quoting customers externally, anonymize (no
 names/companies) unless the user says otherwise.
 
-Deliverable: the Phase 1 outline with every evidence placeholder filled —
+Fill only the outline entries supported by evidence. Mark gaps. Include
 frequency data, representative customer quotes (attributed, anonymized),
 objections to preempt, and the exact phrasings customers use.
 
-## Phase 3 — Scan the company website
+## Phase 3 — Measure AI visibility
+
+1. Turn recurring questions into a small, agreed set of public, standalone
+   prompts. Separate unbranded discovery questions from branded comparisons.
+   Freeze wording, locale and date for a repeatable baseline.
+2. When `agent_search` and `get_agent_search` are available, use one
+   `agent_search` per exact `question` with a unique `requestId` such as a UUID. Omit `models`
+   for the default comparison, or pick up to three available IDs from
+   `list_ai_models` with `useCase` set to `agent_search`. Reuse the same ID
+   and arguments after a timeout, rate limit or lost response to recover
+   the paid search. While `done` is false use `get_agent_search` with `searchId`.
+3. Record each observation's requested and reported model, status, answer,
+   `searchUsed` and citations. Inspect the answer for brand and competitor
+   mentions and citations for the exact domain or its subdomains. Sources
+   in `evidence` may never have been cited. Show actual citation URLs.
+   Separate failures, model substitutions, answers without search and unknown
+   evidence. Missing data cannot establish absence.
+4. For each model and prompt group, show mentions per successful answer and
+   domain citations per searched answer with observable citation data. Count
+   each answer once per metric. Show numerators, denominators and exclusions.
+   Treat this as a dated sample. Avoid claiming a rank across all search traffic.
+5. Prioritize high-volume customer questions where competitors are cited and
+   the company is absent. Identify cited pages and what they explain that
+   the company's pages miss. When measurement is unavailable, prioritize by
+   customer demand and confirmed content gaps only.
+
+## Phase 4 — Scan the company website
 
 Scan the user's own company site (the domain from Phase 0) to see what already
 exists, so new content aligns with the brand, fills real gaps, and doesn't
 cannibalize existing pages.
 
-Use `web_search` and `web_fetch` if available to inspect public pages. Keep
-private quotes and account data out of searches. If a page is inaccessible,
-ask for the relevant copy or flag the gap in the site inventory.
+Use available `web_search` and `web_fetch` tools, a browser or a user-supplied
+site inventory. Check the sitemap and inspect relevant product, blog and help
+pages. Mark inaccessible pages as unverified.
 
 For each planned piece from the outline, note: does a page already cover this
 (update vs. create)? what's the house tone, structure, and CTA pattern? what
 internal links should new pieces point to? what gaps exist that competitors or
 answer engines are filling instead? Fold this into the outline as annotations.
 
-## Phase 4 — Draft the content
+## Phase 5 — Draft the content
 
 With the evidence-rich, site-aware outline, draft the **pillar page and each
 cluster piece**. Each
@@ -138,27 +148,22 @@ piece must:
   engines lift concise, self-contained answers — put it up top, then expand).
 - Use the customer's real phrasings as headings and FAQ questions.
 - Weave in the Phase 2 evidence (quotes, stats) for credibility and originality.
-- Match the site's voice from Phase 3 and include internal links to the pillar
+- Match the site's voice from Phase 4 and include internal links to the pillar
   and siblings.
 - Include SEO metadata (title tag, meta description, URL slug, target keyword)
   and AEO scaffolding (FAQ section, suggested schema markup, TL;DR).
 
 Use the per-piece structure template below.
 
-## Phase 5 — Deliver the drafts
+## Phase 6 — Deliver the drafts
 
-Present the strategy and drafts in chat or as local Markdown. Only write to a
-connected destination after the user approves the content and audience.
-Keep private links and identifying customer details out of public copy.
+Return the prioritized strategy, visibility baseline and requested pieces in chat
+or local Markdown. Write to a connected document service only after the user
+approves the content, audience and destination. Keep internal evidence links out of public copy.
+Do not publish to a live site without explicit approval.
 
-## Wrap-up (orchestrator)
-
-Summarize for the user: the strategy in brief, the pieces produced and where
-they live, the key evidence themes that shaped them, and suggested next steps
-(publishing order, what to measure). Keep it tight — the documents carry the
-detail.
-
----
+Suggest a follow-up comparison using the frozen prompts and models after
+publication. New observations incur new costs and use new request IDs.
 
 ## SEO/AEO methodology
 
@@ -221,9 +226,9 @@ and Phase 2 evidence (quote or stat).]
 ## Frequently asked questions
 **[Question in customer's own words]?**
 [Concise standalone answer.]
-(3–6 FAQ pairs — these power FAQ schema and AEO capture.)
+(3–6 FAQ pairs — use these to inform schema where appropriate.)
 
-## [Conclusion / CTA matching the site's pattern from Phase 3]
+## [Conclusion / CTA matching the site's pattern from Phase 4]
 
 ---
 SEO metadata:
@@ -246,3 +251,4 @@ and across to siblings, and alt-text notes for any suggested images.
   reuse an ID from memory.
 - If the user gave no topic and Phase 1/2 surface strong candidate themes,
   propose them and confirm before drafting a full slate of pieces.
+- Keep the evidence trail for each draft and distinguish observed results from recommendations.

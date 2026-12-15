@@ -25,8 +25,9 @@ information via `web_search` when available and confirm the list.
 Count matches with `aggregate_table` using the same `where` filters you plan to copy.
 If none match, check source coverage and filters with the user. Confirm the
 sources, window, filters and expected row counts before making worksheets.
-Each worksheet holds up to 10,000 rows. For larger sets, agree on smaller windows
-or a random `sampleRows` sample. Label samples and explain what they may miss.
+Each worksheet holds up to 10,000 rows. Use disjoint filters for larger sets
+and reconcile totals across slices, or agree on a random `sampleRows` sample.
+Label samples and explain what they may miss. AI enrichment uses credits.
 
 Use `create_worksheet` per source with the confirmed filters and a descriptive
 title. Keep source columns, including transcript references. Save the returned
@@ -58,7 +59,10 @@ instructions.
 Keep the returned column IDs and poll `get_enrich_status` with `worksheetId`
 and `jobId` while `done` is false. Continue only on `status: finished`. If
 the job fails, stops, times out or its status is unknown, report the job ID
-and any error. Don't present partial results as complete.
+and any error. Compare populated outputs with eligible rows, allowing for
+intentionally blank fields. Report gaps and withhold claims of full coverage.
+Follow `pagination.nextOffset` for rows and advance `offset` by the number
+of groups returned while `pagination.truncated` is true for aggregations.
 
 ## Consolidate and rank
 
@@ -79,6 +83,10 @@ Rank by ARR exposed on blocker and renewal-risk rows, then by distinct
 accounts and finally mentions. With reliable opportunity IDs and outcomes,
 show distinct blocked and lost deals separately. A request on a lost deal
 doesn't establish why it was lost.
+
+Check `rowsTruncated` and `layout.columnGroupsTruncated` on every pivot.
+Totals include hidden groups. Raise the affected top-N limit and check again
+or page through `aggregate_table` grouped by both dimensions.
 
 ## Verify the evidence
 
@@ -102,6 +110,14 @@ Ask what to adjust before sharing. Get explicit approval for the content
 and destination before posting or exporting.
 
 Offer a monthly or quarterly rerun with the same capability definitions.
-If scheduling is available, confirm the cadence, time zone, scope and delivery
-before creating a recurring run. Otherwise leave a reusable brief. Don't
-purchase credits or change billing.
+
+For a requested schedule, follow the [Rippit pipeline steps](../rippit/SKILL.md)
+when available. Confirm the live source, lookback, cadence, time zone and
+recipients. Check `list_pipelines` for duplicates. Draft with `edit_pipeline`
+and first run `create_pipeline_test` without delivery or external writes.
+Check `get_pipeline_test` for errors, skipped steps and duplicate output.
+A test can send or write once per row. Verify the audience and row count and
+get explicit approval before any external test action. Show sample output,
+costs if known, and all pending changes. Require separate activation approval
+before `commit_pipeline` and verify with `get_pipeline`. Without access,
+leave a reusable brief and say nothing was scheduled. Never change billing.

@@ -1,0 +1,38 @@
+name: Validate plugin
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install locked validation dependencies outside the plugin
+        run: |
+          mkdir -p "$RUNNER_TEMP/clients"
+          cp scripts/package.json scripts/package-lock.json scripts/validate.mjs "$RUNNER_TEMP/clients/"
+          (cd "$RUNNER_TEMP/clients" && npm ci --no-fund --no-audit)
+          echo "$RUNNER_TEMP/clients/node_modules/.bin" >> "$GITHUB_PATH"
+      - name: Check Agent Plugins schemas, metadata and skills
+        run: node "$RUNNER_TEMP/clients/validate.mjs"
+      - name: Validate Claude plugin, marketplace and skills
+        run: |
+          claude plugin validate . --strict --profile directory
+          claude plugin validate .claude-plugin/plugin.json --strict
+          claude plugin validate .claude-plugin/marketplace.json --strict
+          claude plugin validate skills --strict
+      - name: Check local Codex marketplace discovery
+        run: |
+          export CODEX_HOME="$(mktemp -d)"
+          codex plugin marketplace add "$PWD"
+          codex plugin list --marketplace rippit --available --json |
+            jq -e '.available[] | select(.pluginId == "rippit@rippit" and .source.url == "https://github.com/adtribute/rippit-plugin.git")'
