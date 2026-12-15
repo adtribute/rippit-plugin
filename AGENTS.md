@@ -7,7 +7,7 @@ This repository packages the official **Rippit** plugin for AI coding agents and
 - **Endpoint:** `https://mcp.rippit.com/mcp` (Streamable HTTP).
 - **Authentication:** OAuth 2.1 browser authorization scoped to the signed-in user's Rippit workspace. There are no static API keys or tokens in this repository—never ask users to paste credentials into chat or commit secrets here.
 - **Unauthenticated / `401` handling:** If `https://mcp.rippit.com/mcp` returns `401 Unauthorized` and no browser authorization prompt opens, tell the user to create or sign in to a Rippit account at `https://app.rippit.com/signup` and then reconnect the `rippit` MCP server (for example, `/mcp` in Claude Code) to complete OAuth sign-in.
-- **Core workflow:** Discover available tables (`list_data_sources`, `describe_table`), build a worksheet (`create_worksheet`), add AI enrichment columns (`enrich_worksheet`, poll with `get_enrich_status`), and aggregate or read rows (`aggregate`, `read`) to produce findings grounded in verbatim customer quotes and linked back to the saved Rippit worksheet.
+- **Core workflow:** Discover available tables (`list_data_sources`, `describe_table`), build a worksheet (`create_worksheet`), add AI enrichment columns (`enrich_worksheet`, poll with `get_enrich_status`), and aggregate or read rows (`aggregate_table`, `read_table`) to produce findings grounded in verbatim customer quotes and linked back to the saved Rippit worksheet.
 
 ## Using the skills
 
