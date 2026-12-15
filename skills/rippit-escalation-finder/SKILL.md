@@ -1,33 +1,25 @@
 ---
 name: rippit-escalation-finder
 description: >-
-  Detect brewing escalations in a Rippit customer's support tickets — conversations
-  at risk of turning into legal action, a public/social-media blow-up, or an exec/board
-  complaint — and deliver the top examples as a ready-to-post Slack update. Use this
-  whenever the user asks to find, surface, monitor, or get ahead of escalations,
-  "brewing" or "at-risk" or "about-to-blow-up" tickets, churn threats, legal/PR/exec
-  risk in support, or wants a recurring escalation digest posted to Slack. Trigger even
-  if the user only says something like "what support issues are about to blow up on us?"
-  or "set up an escalation watch for a specific account". This runs against the Rippit MCP
-  toolchain (list_data_sources, describe_table, create_worksheet, enrich_worksheet,
-  get_enrich_status, then aggregate_table and read_table), so prefer it over ad-hoc querying for any
-  escalation-detection request.
+  Find unresolved support conversations in Rippit that risk becoming a legal
+  threat, public complaint, regulatory complaint or executive escalation.
+  Rank the most pressing cases with verified customer quotes and draft a
+  digest for chat or Slack. Use for escalation reviews, tickets about to blow
+  up and a recurring escalation watch.
 ---
 
-# Escalation Radar
+# Escalation finder
 
 Surface support conversations that are quietly turning into escalations — legal exposure,
 a social-media flare-up, or a complaint headed for an executive's inbox — before they do.
-The output is a tight, ranked Slack post of the most pressing examples, plus an optional
-recurring automation.
+The output is a short, ranked digest of the most pressing examples, plus an optional
+recurring pipeline.
 
-The core idea: **the data already knows which tickets are unresolved and noisy; what it
-doesn't know is which ones carry real escalation risk for *this specific company right
-now*.** When available, a web search grounds the run in what's currently combustible for the customer
-(recent outages, regulatory heat, public complaints), and a fresh enrichment pass scores
-each conversation against those vectors. Don't trust pre-existing "churn risk" style
-columns to do this — they're inconsistent across customers and weren't built for this
-question. Build the judgment fresh.
+Status and volume fields show which tickets are unresolved and noisy. They don't show
+which ones carry real escalation risk for the company right now. Score each conversation
+fresh against explicit escalation vectors. An existing "churn risk" style column was
+rarely built for this question, so don't rely on one. With the user's agreement, public
+research on recent outages, regulatory attention and complaints sharpens those vectors.
 
 ## When NOT to over-engineer
 
@@ -41,31 +33,29 @@ human-readable shortlist with evidence.
 ## Workflow
 
 Run these in order. Confirm with the user at the two marked checkpoints — don't barrel
-through them, because a wrong status filter or a wrong company guess silently corrupts
+through them, because a wrong status filter or the wrong table silently corrupts
 everything downstream.
 
-### Step 1 — Identify the customer (the company whose tickets these are)
+### Step 1 — Find the support data
 
 Call `list_data_sources`. In the common case there is one obvious support-cases table; use
 it. If several tables exist, pick the one that holds support conversations (look for
 columns like contact reason, status, sentiment, conversation summary) and, if it's
 genuinely ambiguous, ask the user which table.
 
-Determine **which company this data belongs to** — i.e. the Rippit customer. This is NOT a
-per-row "requester's employer"; every row is the customer's own support traffic. Infer the
-company from the table name and from `describe_table` content — product-area values, case
-origins, and competitor mentions usually name the company outright (e.g. product areas like
-"[Fintech Company] Card", "[Fintech Company] Dashboard" → the company is that Fintech
-Company). If you cannot infer it confidently,
-ask the user: "Which company's support data is this?"
+Confirm the company or brand whose support traffic this is, if the request doesn't say.
+Product-area values and case origins in `describe_table` usually name it. You need the
+name for the digest title and for any public research in Step 2.
 
-### Step 2 — Ground the run in the company's current risk surface (web search)
+### Step 2 — Offer public research on current risks (optional)
 
-Use `web_search` or an available search tool with public company details only.
-Keep private ticket text and identifiers out of searches. If public research is
-unavailable, disclose that and use the base vectors below. Look for **recent, specific** escalation fuel — not a generic industry
-lecture. Aim 4–8 searches at things that would make a support ticket more likely to
-escalate *this month*:
+Ask whether to check public sources for what could make a ticket more likely to
+escalate this month. If the user declines or no search tool is available, say the
+research was skipped and use the base vectors in Step 5.
+
+With the user's agreement, use `web_search` with the public company and product names
+only. Keep private ticket text and identifiers out of searches. Look for **recent,
+specific** escalation fuel, not a generic industry lecture. A handful of searches is enough:
 
 - recent outages, incidents, or degraded-service reports
 - regulatory actions, investigations, lawsuits, or compliance scrutiny
@@ -99,7 +89,7 @@ Also note the **recency column** (a last-activity / last-seen / updated datetime
 
 ### Step 4 — CHECKPOINT 1: confirm the unresolved filter, then build the worksheet
 
-"Unresolved" varies by customer, so confirm before filtering. Default definition:
+"Unresolved" varies by helpdesk, so confirm before filtering. Default definition:
 
 - **status NOT in the closed set** — closed/solved/merged and their variants (e.g. "Closed",
   "Solved", "Merged", "Closed - No Action Required", "Solved - No Response From Customer").
@@ -113,7 +103,7 @@ when available. A copy holds at most 10,000 rows. Split larger populations into
 disjoint slices, keeping the risk rubric identical. If the scope is expensive,
 offer to tighten it before running. Avoid sampling a watch for rare risks.
 
-Use `create_worksheet` for each slice. Title it `Escalation Radar — <Company> — <date>`.
+Use `create_worksheet` for each slice. Title it `Escalation review — <Company> — <date>`.
 Omit `columnIds` to retain transcript references. Compare the loaded row count
 with the source count and wait for the full copy before enriching.
 
@@ -126,7 +116,7 @@ transcript. Create:
 1. **Escalation vector** — `enum`, `multi: true`. Values tuned to what Step 2 surfaced, but
    always include the four base vectors plus a catch-all:
    `["legal_threat", "social_media_threat", "executive_escalation", "regulatory_complaint",
-   "<company-specific vector(s) from web search>", "none"]`.
+   "<company-specific vector(s) from Step 2, if any>", "none"]`.
    Instruction: classify which escalation vector(s) this conversation shows real evidence
    of — an explicit or strongly implied threat to (a) take legal action / involve a lawyer,
    (b) go public / post on social / contact press, (c) escalate to an executive, named
@@ -183,15 +173,14 @@ laundering it into the post.
 ### Step 7 — Format the Slack post, show it in chat, then test in DM (CHECKPOINT 2)
 
 Compose a Slack-ready post and **show it in the chat first** — do not post anything yet.
-Follow the format used in `rippit-support-shoutouts` (numbered items, one blockquote
-quote per item, a per-item link, a warm one-line header and closer), inverted for risk rather
-than praise. Format (Slack mrkdwn, tuned for skimming on mobile):
+Use numbered items with one blockquoted quote and one link per item. Format (Slack
+mrkdwn, tuned for skimming on mobile):
 
 ```
-:rotating_light: *Escalation Radar — <Company>* — <N> conversations brewing toward escalation
+:rotating_light: *Escalation watch — <Company>* — <N> conversations brewing toward escalation
 _Unresolved tickets, last 7 days · <M> substantive conversations scanned · ranked by escalation risk_
 
-<one line on what's currently combustible from the web search — the dominant vector, if notable>
+<one line on the dominant vector, if notable>
 
 *1. <contact reason>* — <vector emoji + label> · <X>/10 · _<status>_
 <one-sentence rationale naming the specific trigger>
@@ -200,7 +189,7 @@ _Unresolved tickets, last 7 days · <M> substantive conversations scanned · ran
 
 *2. …*
 
-_<short closing line>. Generated with Rippit._
+_<short closing line>_
 ```
 
 Notes on format:
@@ -208,8 +197,8 @@ Notes on format:
 - Use only links returned in Step 6. If missing, show the verified ID.
 - When requested, link the relevant returned worksheet URLs. Explain that
   anyone opening them needs access and may see more than the featured tickets.
-- Use a small, consistent set of vector emoji (e.g. :balance_scale: legal, :ice_cube: frozen
-  funds, :arrow_up: exec, :rotating_light: fraud/severe) so the post is scannable.
+- Use a small, consistent set of vector emoji (e.g. :balance_scale: legal, :loudspeaker:
+  public, :arrow_up: executive, :classical_building: regulatory) so the post is scannable.
 
 Offer edits or a preview in the user's own Slack DM. Only send that preview
 after explicit approval and verification of the recipient. Use the connected
@@ -221,8 +210,7 @@ that channel and return the actual message link if available.
 
 ### Step 8 — Offer a recurring Rippit pipeline
 
-For a recurring watch follow the [pipeline steps](../rippit/SKILL.md) if available.
-Use a live source and reevaluate unresolved status, recent activity and risk
+For a recurring watch, use a live source and reevaluate unresolved status, recent activity and risk
 vectors on each run. Group by ticket and suppress repeats unless risk rises.
 Roll the highest-risk cases into one digest per approved interval. Confirm the
 threshold, count, channel, timezone and policy for empty or incomplete runs.
