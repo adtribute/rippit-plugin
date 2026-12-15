@@ -59,8 +59,8 @@ Ground the conversation in what actually exists so your questions are concrete.
    export). Inspect the schema of the most relevant ticket/conversation table to
    see what's already captured (status, timestamps, channel, subject, agent) vs.
    what must be derived from transcripts.
-2. Take stock of **other connectors available in this Claude session** — search
-   the connector registry and note anything that could supply business context:
+2. Take stock of **other connectors available in this session**. Discover tools
+   that could supply business context.
    CRM/Salesforce/HubSpot (account value, ARR, tier), help center (docs to
    reconcile against), Slack/email (escalations), product analytics. You will use
    these later to enrich and to size at-risk tickets.
@@ -72,8 +72,8 @@ range), and which connectors could add business context.
 
 ### Step 2 — Elicit goals and focus areas (REQUIRED, use a structured question)
 
-Do not design the program from assumptions. Use the environment's structured
-question tool (e.g. `AskUserQuestion`) to ask — and always include these two:
+Do not design the program from assumptions. Use structured questions if available, otherwise
+ask in chat. Include both questions below.
 
 1. **What do they want to measure in the new program?** Offer the common goals as
    selectable options (they can pick several), and make clear these drive which
@@ -133,22 +133,28 @@ Show the user the proposed schema and get a quick thumbs-up before running.
 
 ### Step 4 — Validate on a small sample first
 
-Never commit to a full run cold. Build a worksheet over a **representative random
-sample** (~50–75 tickets) and enrich it with the full schema in ONE pass (all
-columns fill together per row, so cost scales with rows, not columns — batch them).
-Read back the distributions and sanity-check that the labels are clean and useful.
-If a measure is producing mush, fix its instructions or enum and re-run just that
-column before scaling.
+Use the [Rippit worksheet checks](../rippit/SKILL.md) if available. Draw a
+representative random sample of 50–75 tickets with `sampleRows`. Inspect
+examples to propose open-ended labels. Merge synonyms, then supply explicit
+`enum` values including an unknown option. Wait for the expected row count
+before calling `enrich_worksheet`. Batch related measures together.
 
-Present the pilot results as proof the framework works, and confirm scope for the
-full run (which source, what time window).
+For the pilot and full run, poll `get_enrich_status` with the worksheet and
+job IDs. Require `status: finished` and check filled counts before using the
+output. If a job fails, stops, times out or has unknown status, report the gap
+and withhold the affected conclusions. Inspect distributions and verify examples
+against `read_conversations`. Refine ambiguous categories in the pilot.
+
+Show pilot results and limitations. Confirm the source and window for the full run.
 
 ### Step 5 — Run at scale
 
-Run the same enrichment across the agreed population (e.g. "all tickets, last 90
-days"). Poll the job to completion — don't ask the user to check back later. Then
-compute the real distributions with aggregation queries (never hand-transform
-numbers that will appear in a deliverable).
+Count eligible rows with `aggregate_table`. Each `create_worksheet` copy
+holds at most 10,000 rows. Partition larger runs by non-overlapping filters,
+reconcile counts to the original population and reuse the pilot's labels.
+Run the validated `enrich_worksheet` batch and status checks on each slice.
+If sampling is agreed instead, label estimates and show the sample size.
+Aggregate counts across slices before calculating percentages.
 
 ### Step 6 — Connect business context (esp. for at-risk sizing)
 
@@ -158,6 +164,8 @@ whatever is reachable — this is where the connector discovery from Step 1 pays
 - If a CRM/warehouse carries account value/ARR/tier keyed by account or domain,
   extract each ticket's account (from metadata if present, else from the
   transcript) and join to it.
+- Deduplicate by account before summing ARR. Distinguish exposure from
+  predicted loss. Exclude uncertain matches and report their count.
 - Be honest about coverage. Report matched exposure as a **floor**, name what
   couldn't be matched, and recommend the connection that would close the gap
   (e.g. connect the CRM directly, or map a company ID).
@@ -167,31 +175,25 @@ If no business-context source exists, still deliver the at-risk *queue* (account
 
 ### Step 7 — Deliver the report
 
-Write an executive-quality, scannable report. If the environment provides a report
-format guide (e.g. a `get_report_guide` tool), read and follow it. Lead with the
-answer; use a rendered visual for any multi-cut distribution rather than walls of
-prose; ground themes in real quotes/summaries; end with 2–4 owner-tagged actions
-and concrete follow-ups. Link the underlying worksheet/dataset so the reader can
-dig in. Keep a genuine niche insight only if one truly emerged — a forced insight
-erodes trust in the rest.
+Lead with the finding that most affects the chosen decision. Show eligible
+and scored counts, time window, missing data, rates and sample limits. Include
+verified examples, exact worksheet links and 2–4 actions with owners.
 
-### Step 8 — Offer to make it recurring and self-building
+### Step 8 — Offer a recurring Rippit pipeline
 
-This is not a one-off. After delivering, **offer to schedule it** as a recurring
-task and let the user choose the cadence (daily, weekly, monthly — their call).
-Use the environment's scheduling tool. Frame the value as compounding over time:
+Suggest a cadence suited to ticket volume. If requested, follow the
+[pipeline steps](../rippit/SKILL.md) when available. Score new tickets on the
+live source with the validated rubric. Compare like periods and track taxonomy
+versions so changing labels cannot masquerade as a trend. Roll up one digest
+per period and route urgent accounts separately if agreed.
 
-- Each run appends to / builds on the prior data rather than starting fresh, so
-  trends emerge (is avoidable volume shrinking after a doc fix? is a new contact
-  driver rising? which product area is heating up?).
-- The recurring readout can highlight **deltas vs. the previous period** and flag
-  new at-risk accounts the day they appear, not at quarter-end.
-- Over time the L2/product-area clusters stabilize into a taxonomy the whole org
-  shares.
-
-Make the offer concrete: propose a cadence based on their volume (high volume →
-weekly; lower → monthly), state what each run will produce, and set it up if they
-say yes.
+Use `edit_pipeline` to draft. Test a small read-only sample with `create_pipeline_test`
+and verify `get_pipeline_test` before scaling. Tests can send or write once per
+row. Explicitly confirm any such external action before testing. Present
+`get_pipeline_cost_estimate` where available or observed test spend, recipients,
+cadence and timezone. Require explicit activation approval before `commit_pipeline`.
+If pipeline tools are unavailable, provide a repeatable plan and say what remains
+unscheduled.
 
 ## Principles
 
