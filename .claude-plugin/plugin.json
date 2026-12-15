@@ -1,7 +1,7 @@
 {
   "name": "rippit",
   "displayName": "Rippit",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Analyze sales calls, support tickets, product feedback and CSVs in Rippit. Explain wins and losses, spot renewal risks, and trace findings to customer evidence. Save worksheets and build pipelines for recurring reports and alerts.",
   "author": {
     "name": "Rippit",
