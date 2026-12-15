@@ -1,8 +1,8 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "rippit",
-  "version": "0.1.0",
-  "description": "Analyze your support conversations and business data from your AI tool. Rippit builds AI columns over your own tickets, calls, and chats to answer why-questions, categorize at scale, and write reports grounded in verbatim customer quotes.",
+  "version": "0.2.0",
+  "description": "Analyze sales calls, support tickets, customer accounts and CSVs with Rippit. Find why deals close, track competitors, spot renewal risks and save the evidence in worksheets. Build pipelines for recurring reports and alerts.",
   "author": {
     "name": "Rippit",
     "email": "help@rippit.com",
@@ -13,11 +13,14 @@
   "license": "MIT",
   "keywords": [
     "conversation-analytics",
+    "win-loss-analysis",
+    "competitive-intelligence",
+    "account-monitoring",
+    "csv-analysis",
     "customer-support",
-    "support-tickets",
     "voice-of-customer",
-    "customer-insights",
     "support-qa",
-    "root-cause-analysis"
+    "pipelines",
+    "ai-search"
   ]
 }

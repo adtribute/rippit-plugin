@@ -1,7 +1,7 @@
 {
   "name": "rippit",
-  "version": "0.1.0",
-  "description": "Analyze your support conversations and business data from your AI tool. Rippit builds AI columns over your own tickets, calls, and chats to answer why-questions, categorize at scale, and write reports grounded in verbatim customer quotes.",
+  "version": "0.2.0",
+  "description": "Analyze sales calls, support tickets, customer accounts and CSVs with Rippit. Find why deals close, track competitors, spot renewal risks and save the evidence in worksheets. Build pipelines for recurring reports and alerts.",
   "author": {
     "name": "Rippit",
     "email": "help@rippit.com",
@@ -12,19 +12,22 @@
   "license": "MIT",
   "keywords": [
     "conversation-analytics",
+    "win-loss-analysis",
+    "competitive-intelligence",
+    "account-monitoring",
+    "csv-analysis",
     "customer-support",
-    "support-tickets",
     "voice-of-customer",
-    "customer-insights",
     "support-qa",
-    "root-cause-analysis"
+    "pipelines",
+    "ai-search"
   ],
   "skills": "./skills/",
   "mcpServers": "./.mcp.json",
   "interface": {
     "displayName": "Rippit",
-    "shortDescription": "Conversation analytics for support tickets, calls, and chats",
-    "longDescription": "Ask why-questions about your own customer conversations. Rippit reads the support tickets, calls, and chats your team already handles and builds the analysis columns a question needs, so it can answer things a dashboard cannot: root cause, theme, intent, resolution quality, and churn risk, judged per conversation and reported with verbatim quotes.",
+    "shortDescription": "Analyze calls, tickets, customer accounts and CSVs",
+    "longDescription": "Ask why deals stalled, which competitors buyers mentioned or where customers need help. Rippit reads conversations and business records, adds judgments to each row and saves worksheets you can inspect. Turn a one-time analysis into a recurring report or account alert with a Rippit pipeline.",
     "developerName": "Rippit",
     "category": "Productivity",
     "capabilities": [
@@ -35,9 +38,9 @@
     "privacyPolicyURL": "https://rippit.com/privacy-policy",
     "termsOfServiceURL": "https://rippit.com/terms-of-service",
     "defaultPrompt": [
-      "Why did customers cancel last month?",
-      "Build a taxonomy of what people contact us about",
-      "Which support conversations are about to escalate?"
+      "Why did we lose deals last quarter? Compare the calls with our CRM.",
+      "Which accounts mentioned competitors or renewal risks this month?",
+      "Group the tickets in this CSV by root cause and verify examples."
     ],
     "brandColor": "#079669",
     "logo": "./assets/logo.svg"
