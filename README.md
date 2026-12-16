@@ -2,34 +2,35 @@
 
 Give your AI tool a data platform to work on.
 
-[Rippit](https://rippit.com) connects to the tools your teams already use, including Gong, Salesforce, Zendesk, Intercom and Snowflake, plus CSVs, files and a bulk ingest API. Your AI tool describes a task once and Rippit applies it to every record, so you can analyze millions of rows instead of the handful that fit in a conversation. Sales, marketing, product and CX teams use it to catch risk early, track competitor moves, find the product issues hitting key customers and hear what customers say in their own words.
+[Rippit](https://rippit.com) connects to the tools your teams already use, including Gong, Salesforce, Zendesk, Intercom, and Snowflake, plus CSVs, files, and a bulk ingest API. Your AI tool describes a task once and Rippit applies it to every record, so you can analyze millions of rows instead of the handful that fit in a conversation. Sales, marketing, product, and CX teams use it to catch risk early, track competitor moves, find the product issues hitting key customers, and hear what customers say in their own words.
 
 The plugin bundles workflow skills with a connection to the hosted Rippit MCP server. You need a Rippit account. [Sign up](https://app.rippit.com/signup) if you don't have one.
 
 ## What you can do with it
 
-- **Analyze every record.** AI tables read every ticket, call and document and turn unstructured text into structured columns: reasons, themes, risk scores, competitors mentioned.
+- **Analyze every record.** AI tables read every ticket, call, and document and turn unstructured text into structured columns: reasons, themes, risk scores, competitors mentioned.
 - **Bring in any data.** Pre-built integrations, CSVs and files, the bulk ingest API, or targeted web content.
-- **Slice the results.** Aggregate, pivot and filter across millions of rows.
-- **See the evidence.** Every finding links back to the rows behind it, so your AI tool can quote the exact ticket, call or document.
+- **Slice the results.** Aggregate, pivot, and filter across millions of rows.
+- **See the evidence.** Every finding links back to the rows behind it, so your AI tool can quote the exact ticket, call, or document.
 - **Keep building.** Results are saved as tables in your Rippit workspace, so analysis builds over time instead of starting over in each chat.
+- **Run it again.** When a job needs to run again, your AI tool can build a data pipeline that applies the same definitions every time.
 
 ## Try it
 
 | Workflow | Example request |
 | --- | --- |
-| Win/loss analysis | Why did we lose deals last quarter? Compare the CRM reason with what buyers said on calls. |
-| Competitive intelligence | Which competitors came up more often this month? Show me what buyers preferred about them. |
-| Account monitoring | Draft a weekly renewal risk digest for account owners. Show a sample before turning it on. |
-| Product feedback | Which bugs are blocking renewals, and how did feedback change after our launch? |
-| Voice of the customer | What words do buyers use to describe the problem our product solves? |
-| CSV analysis | Group the feedback in this CSV by root cause. How many rows did you analyze, and which examples support the top three themes? |
-| Customer support | Where do bot handoffs end in a resolution, and which help articles would close the gap? |
-| AI search visibility | Which buyer questions lead AI assistants to cite our competitors? Compare their sources with ours. |
+| Win/loss analysis | Compare the CRM loss reason with what buyers said on calls for the deals we lost last quarter. |
+| Competitive intelligence | Find the competitors buyers mentioned more often this month and what they preferred about each one. |
+| Account monitoring | Draft a renewal risk digest for account owners and show me a sample before turning it on. |
+| Product feedback | Rank the bugs blocking renewals and show how feedback changed after our launch. |
+| Voice of the customer | Pull the words buyers use to describe the problem our product solves. |
+| CSV analysis | Group the feedback in this CSV by root cause, with the number of rows analyzed and the examples behind the top three themes. |
+| Customer support | Compare bot handoffs that end in a resolution with those that don't, and list the help articles that would close the gap. |
+| AI search visibility | Find the buyer questions where AI assistants cite our competitors, and compare their sources with ours. |
 
 A worksheet copies up to 10,000 rows at a time. For larger analyses, the skills guide your assistant to split the work or explain what it sampled. AI enrichment and model searches can [use credits](https://docs.rippit.com/billing).
 
-[Pipelines](https://docs.rippit.com/pipelines/overview) can run on a schedule, and even a test can deliver real messages. The skills ask you to approve test sends and activation separately. Review the recipients, actions and cost each time.
+[Pipelines](https://docs.rippit.com/pipelines/overview) keep running after you turn them on, and even a test can deliver real messages. The skills ask you to approve test sends and activation separately. Review the recipients, actions, and cost each time.
 
 ## Install
 
